@@ -31,9 +31,7 @@ import { createClient } from
 
 const SUPABASE_URL = "https://acvabshqydflcaoliljy.supabase.co";
 
-const SUPABASE_PUBLISHABLE_KEY =
-    "YOUR-SUPABASE-PUBLISHABLE-KEY";
-
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_0Qc_2vBkrmY_fCVxWbPrLw_ygIPnEeG";
 
 /* =========================================================
    3. CONFIGURATION VALIDATION
