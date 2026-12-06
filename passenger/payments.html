@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111613">
+
+  <title>Payments | Waylo</title>
+
+  <link rel="stylesheet" href="../css/global.css">
+
+  <style>
+    :root {
+      --pay-bg: #111613;
+      --pay-card: #19211c;
+      --pay-card-light: #202a23;
+      --pay-lime: #c9ec72;
+      --pay-text: #f3f5ef;
+      --pay-muted: #9ba69d;
+      --pay-border: rgba(255,255,255,.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--pay-bg);
+      color: var(--pay-text);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .payments-layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: #151d18;
+      border-right: 1px solid var(--pay-border);
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      margin-bottom: 42px;
+      color: var(--pay-text);
+      text-decoration: none;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -.8px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--pay-lime);
+      color: #111613;
+      font-weight: 900;
+    }
+
+    .nav-label {
+      color: #758078;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      padding: 0 12px;
+      margin: 0 0 13px;
+    }
+
+    .side-nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .side-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      color: var(--pay-muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: .2s ease;
+    }
+
+    .side-nav a:hover,
+    .side-nav a.active {
+      background: rgba(201,236,114,.10);
+      color: var(--pay-lime);
+    }
+
+    .nav-icon {
+      width: 19px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 30px;
+    }
+
+    .sidebar-note {
+      background: rgba(201,236,114,.07);
+      border: 1px solid rgba(201,236,114,.13);
+      border-radius: 13px;
+      padding: 15px;
+    }
+
+    .sidebar-note strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 7px;
+      color: var(--pay-lime);
+    }
+
+    .sidebar-note p {
+      margin: 0;
+      color: var(--pay-muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .main-content {
+      width: 100%;
+      max-width: 1250px;
+      padding: 35px 42px 60px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 38px;
+    }
+
+    .breadcrumb {
+      color: var(--pay-muted);
+      font-size: 12px;
+    }
+
+    .breadcrumb span {
+      color: var(--pay-text);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--pay-card);
+      border: 1px solid var(--pay-border);
+      border-radius: 30px;
+      padding: 7px 13px 7px 7px;
+      font-size: 12px;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--pay-lime);
+      color: #111613;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .page-heading {
+      margin-bottom: 27px;
+    }
+
+    .page-heading h1 {
+      margin: 0 0 9px;
+      font-size: clamp(27px, 4vw, 36px);
+      letter-spacing: -1.2px;
+    }
+
+    .page-heading p {
+      margin: 0;
+      color: var(--pay-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .summary-card {
+      background: var(--pay-card);
+      border: 1px solid var(--pay-border);
+      border-radius: 16px;
+      padding: 21px;
+    }
+
+    .summary-label {
+      color: var(--pay-muted);
+      font-size: 11px;
+      margin-bottom: 14px;
+    }
+
+    .summary-value {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -.8px;
+    }
+
+    .summary-description {
+      margin-top: 8px;
+      color: #77847b;
+      font-size: 10px;
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -.3px;
+    }
+
+    .section-header p {
+      margin: 5px 0 0;
+      color: var(--pay-muted);
+      font-size: 11px;
+    }
+
+    .payment-method-card {
+      background: var(--pay-card);
+      border: 1px solid var(--pay-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .method-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .method-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--pay-card-light);
+      font-size: 20px;
+    }
+
+    .method-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .method-description {
+      color: var(--pay-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .coming-soon {
+      color: var(--pay-lime);
+      background: rgba(201,236,114,.09);
+      border-radius: 20px;
+      padding: 7px 10px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .history-card {
+      background: var(--pay-card);
+      border: 1px solid var(--pay-border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .history-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 17px 20px;
+      border-bottom: 1px solid var(--pay-border);
+    }
+
+    .history-toolbar h3 {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .filter-select {
+      background: var(--pay-card-light);
+      color: var(--pay-text);
+      border: 1px solid var(--pay-border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      outline: none;
+      font-size: 11px;
+    }
+
+    .payment-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 25px;
+      padding: 19px 20px;
+      border-bottom: 1px solid var(--pay-border);
+    }
+
+    .payment-row:last-child {
+      border-bottom: none;
+    }
+
+    .payment-main {
+      min-width: 0;
+    }
+
+    .payment-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .payment-meta {
+      color: var(--pay-muted);
+      font-size: 10px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .payment-amount {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 9px;
+      border-radius: 20px;
+      font-size: 9px;
+      font-weight: 700;
+      white-space: nowrap;
+      text-transform: capitalize;
+    }
+
+    .status-success {
+      color: #a9e6b6;
+      background: rgba(72,187,120,.12);
+    }
+
+    .status-pending {
+      color: #f1d28b;
+      background: rgba(240,190,75,.12);
+    }
+
+    .status-failed {
+      color: #ff9b9b;
+      background: rgba(255,90,90,.12);
+    }
+
+    .status-other {
+      color: #b6c0b8;
+      background: rgba(180,190,180,.10);
+    }
+
+    .empty-state,
+    .loading-state,
+    .error-state {
+      padding: 45px 20px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 15px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--pay-card-light);
+      font-size: 23px;
+    }
+
+    .empty-state h3,
+    .error-state h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .empty-state p,
+    .loading-state p,
+    .error-state p {
+      color: var(--pay-muted);
+      font-size: 11px;
+      line-height: 1.6;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .retry-button {
+      margin-top: 16px;
+      background: var(--pay-lime);
+      color: #111613;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .notice {
+      background: rgba(201,236,114,.06);
+      border: 1px solid rgba(201,236,114,.13);
+      border-radius: 13px;
+      padding: 17px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .notice-icon {
+      color: var(--pay-lime);
+      font-size: 17px;
+    }
+
+    .notice strong {
+      display: block;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .notice p {
+      margin: 0;
+      color: var(--pay-muted);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+
+    .page-footer {
+      margin-top: 35px;
+      color: #68746b;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .payments-layout {
+        grid-template-columns: 205px minmax(0, 1fr);
+      }
+
+      .main-content {
+        padding: 30px 24px 50px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .payments-layout {
+        display: block;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        padding: 25px 17px 100px;
+      }
+
+      .topbar {
+        margin-bottom: 30px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .summary-card {
+        padding: 17px;
+      }
+
+      .summary-value {
+        font-size: 22px;
+      }
+
+      .payment-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+      }
+
+      .payment-row .status {
+        grid-column: 1 / -1;
+        justify-self: start;
+      }
+
+      .history-toolbar {
+        padding: 14px;
+      }
+
+      .payment-row {
+        padding: 17px 14px;
+      }
+
+      .payment-method-card {
+        padding: 15px;
+      }
+
+      .mobile-nav {
+        position: fixed;
+        z-index: 50;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        background: rgba(21,29,24,.97);
+        border-top: 1px solid var(--pay-border);
+        padding: 10px 5px calc(10px + env(safe-area-inset-bottom));
+        backdrop-filter: blur(15px);
+      }
+
+      .mobile-nav a {
+        display: grid;
+        gap: 4px;
+        justify-items: center;
+        color: var(--pay-muted);
+        text-decoration: none;
+        font-size: 9px;
+        min-width: 52px;
+      }
+
+      .mobile-nav a.active {
+        color: var(--pay-lime);
+      }
+
+      .mobile-nav span {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="payments-layout">
+
+  <!-- SIDEBAR -->
+
+  <aside class="sidebar">
+
+    <a href="index.html" class="brand">
+      <span class="brand-mark">W</span>
+      Waylo
+    </a>
+
+    <p class="nav-label">PASSENGER</p>
+
+    <nav class="side-nav">
+
+      <a href="index.html">
+        <span class="nav-icon">⌂</span>
+        Home
+      </a>
+
+      <a href="activity.html">
+        <span class="nav-icon">◷</span>
+        My journeys
+      </a>
+
+      <a href="payments.html" class="active">
+        <span class="nav-icon">₦</span>
+        Payments
+      </a>
+
+      <a href="safety.html">
+        <span class="nav-icon">⬡</span>
+        Safety centre
+      </a>
+
+      <a href="support.html">
+        <span class="nav-icon">?</span>
+        Help & support
+      </a>
+
+      <a href="settings.html">
+        <span class="nav-icon">⚙</span>
+        Settings
+      </a>
+
+      <a href="profile.html">
+        <span class="nav-icon">○</span>
+        My profile
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-note">
+        <strong>Payments on Waylo</strong>
+        <p>
+          Your payment records will be displayed here.
+          Payment processing is being developed separately.
+        </p>
+      </div>
+    </div>
+
+  </aside>
+
+
+  <!-- MAIN CONTENT -->
+
+  <main class="main-content">
+
+    <div class="topbar">
+
+      <div class="breadcrumb">
+        Passenger area / <span>Payments</span>
+      </div>
+
+      <div class="user-pill">
+        <div class="avatar" id="userAvatar">W</div>
+        <span id="userName">Passenger</span>
+      </div>
+
+    </div>
+
+
+    <div class="page-heading">
+      <h1>Payments</h1>
+      <p>
+        View your ride expenses, payment records and transaction statuses.
+      </p>
+    </div>
+
+
+    <!-- SUMMARY -->
+
+    <section class="summary-grid">
+
+      <article class="summary-card">
+        <div class="summary-label">Total paid</div>
+        <div class="summary-value" id="totalPaid">₦0</div>
+        <div class="summary-description">
+          Confirmed successful payments
+        </div>
+      </article>
+
+      <article class="summary-card">
+        <div class="summary-label">Transactions</div>
+        <div class="summary-value" id="transactionCount">0</div>
+        <div class="summary-description">
+          Recorded payment transactions
+        </div>
+      </article>
+
+      <article class="summary-card">
+        <div class="summary-label">Pending payments</div>
+        <div class="summary-value" id="pendingCount">0</div>
+        <div class="summary-description">
+          Awaiting payment confirmation
+        </div>
+      </article>
+
+    </section>
+
+
+    <!-- PAYMENT METHODS -->
+
+    <section class="section">
+
+      <div class="section-header">
+        <div>
+          <h2>Payment methods</h2>
+          <p>Payment options planned for Waylo.</p>
+        </div>
+      </div>
+
+      <div class="payment-method-card">
+
+        <div class="method-left">
+
+          <div class="method-icon">💵</div>
+
+          <div>
+            <div class="method-title">Cash payment</div>
+            <div class="method-description">
+              Pay your driver directly when the journey is completed,
+              where cash payment is supported.
+            </div>
+          </div>
+
+        </div>
+
+        <span class="coming-soon">Availability pending</span>
+
+      </div>
+
+      <div class="payment-method-card" style="margin-top:12px;">
+
+        <div class="method-left">
+
+          <div class="method-icon">▣</div>
+
+          <div>
+            <div class="method-title">Digital payments</div>
+            <div class="method-description">
+              Secure digital payment options are planned.
+              Card and bank payment availability has not been activated.
+            </div>
+          </div>
+
+        </div>
+
+        <span class="coming-soon">Coming soon</span>
+
+      </div>
+
+    </section>
+
+
+    <!-- PAYMENT HISTORY -->
+
+    <section class="section">
+
+      <div class="section-header">
+        <div>
+          <h2>Payment history</h2>
+          <p>Your recorded Waylo transactions.</p>
+        </div>
+      </div>
+
+      <div class="history-card">
+
+        <div class="history-toolbar">
+
+          <h3>Transactions</h3>
+
+          <select
+            class="filter-select"
+            id="paymentFilter"
+            aria-label="Filter payment transactions"
+          >
+            <option value="all">All transactions</option>
+            <option value="success">Successful</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+          </select>
+
+        </div>
+
+        <div id="paymentHistory">
+
+          <div class="loading-state">
+            <p>Loading your payment records...</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- NOTICE -->
+
+    <section class="section">
+
+      <div class="notice">
+
+        <div class="notice-icon">ⓘ</div>
+
+        <div>
+          <strong>About your payment records</strong>
+
+          <p>
+            Only transactions recorded and confirmed by Waylo's backend
+            should be treated as completed payments. A ride fare estimate
+            is not proof that a payment was made. If a transaction is
+            missing or incorrect, contact Waylo support.
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <div class="page-footer">
+      © 2026 Waylo. Your journey matters.
+    </div>
+
+  </main>
+
+</div>
+
+
+<!-- MOBILE NAVIGATION -->
+
+<nav class="mobile-nav">
+
+  <a href="index.html">
+    <span>⌂</span>
+    Home
+  </a>
+
+  <a href="activity.html">
+    <span>◷</span>
+    Journeys
+  </a>
+
+  <a href="payments.html" class="active">
+    <span>₦</span>
+    Payments
+  </a>
+
+  <a href="safety.html">
+    <span>⬡</span>
+    Safety
+  </a>
+
+  <a href="profile.html">
+    <span>○</span>
+    Profile
+  </a>
+
+</nav>
+
+
+<!-- SUPABASE -->
+
+<script type="module">
+
+  import { supabase } from "../js/supabase.js";
+
+
+  const paymentHistory =
+    document.getElementById("paymentHistory");
+
+  const totalPaid =
+    document.getElementById("totalPaid");
+
+  const transactionCount =
+    document.getElementById("transactionCount");
+
+  const pendingCount =
+    document.getElementById("pendingCount");
+
+  const paymentFilter =
+    document.getElementById("paymentFilter");
+
+
+  let allPayments = [];
+
+
+  /* =========================================
+     BASIC HELPERS
+  ========================================= */
+
+  function escapeHTML(value) {
+
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+
+  function formatMoney(amount, currency = "NGN") {
+
+    const value =
+      Number(amount || 0) / 100;
+
+    try {
+
+      return new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: currency || "NGN",
+        maximumFractionDigits: 2
+      }).format(value);
+
+    } catch {
+
+      return "₦" + value.toLocaleString("en-NG");
+    }
+  }
+
+
+  function formatDate(value) {
+
+    if (!value) {
+      return "Date unavailable";
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return "Date unavailable";
+    }
+
+    return date.toLocaleString("en-NG", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+
+  function normalizeStatus(value) {
+
+    const status = String(value || "")
+      .toLowerCase()
+      .trim();
+
+    if (
+      ["success", "successful", "paid", "completed"].includes(status)
+    ) {
+      return "success";
+    }
+
+    if (
+      ["pending", "processing", "awaiting_payment"].includes(status)
+    ) {
+      return "pending";
+    }
+
+    if (
+      ["failed", "declined", "cancelled", "canceled"].includes(status)
+    ) {
+      return "failed";
+    }
+
+    return "other";
+  }
+
+
+  function getStatusLabel(status) {
+
+    const labels = {
+      success: "Successful",
+      pending: "Pending",
+      failed: "Failed",
+      other: "Unconfirmed"
+    };
+
+    return labels[status] || "Unconfirmed";
+  }
+
+
+  function getStatusClass(status) {
+
+    const classes = {
+      success: "status-success",
+      pending: "status-pending",
+      failed: "status-failed",
+      other: "status-other"
+    };
+
+    return classes[status] || "status-other";
+  }
+
+
+  function showError(message) {
+
+    paymentHistory.innerHTML = `
+      <div class="error-state">
+
+        <div class="empty-icon">!</div>
+
+        <h3>Unable to load payment history</h3>
+
+        <p>${escapeHTML(message)}</p>
+
+        <button
+          type="button"
+          class="retry-button"
+          id="retryPayments"
+        >
+          Try again
+        </button>
+
+      </div>
+    `;
+
+    document
+      .getElementById("retryPayments")
+      ?.addEventListener("click", loadPayments);
+  }
+
+
+  /* =========================================
+     USER DETAILS
+  ========================================= */
+
+  async function loadPassengerProfile(user) {
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("first_name, last_name, role, is_active")
+      .eq("id", user.id)
+      .single();
+
+    if (error || !data) {
+      throw new Error("Your passenger profile could not be loaded.");
+    }
+
+    if (data.role !== "passenger" || data.is_active !== true) {
+      throw new Error("This account is not authorised to access passenger payments.");
+    }
+
+    const fullName = [
+      data.first_name,
+      data.last_name
+    ].filter(Boolean).join(" ") || "Passenger";
+
+    document.getElementById("userName").textContent =
+      fullName;
+
+    const initials = fullName
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(part => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+
+    document.getElementById("userAvatar").textContent =
+      initials || "W";
+  }
+
+
+  /* =========================================
+     LOAD PAYMENT RECORDS
+  ========================================= */
+
+  async function loadPayments() {
+
+    paymentHistory.innerHTML = `
+      <div class="loading-state">
+        <p>Loading your payment records...</p>
+      </div>
+    `;
+
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabase.auth.getSession();
+
+    if (sessionError || !session) {
+
+      window.location.replace("login.html");
+
+      return;
+    }
+
+    try {
+
+      await loadPassengerProfile(session.user);
+
+      /*
+       * Payment records are read-only here.
+       * RLS must restrict access to the authenticated passenger.
+       */
+
+      const { data, error } = await supabase
+        .from("payments")
+        .select("*")
+        .eq("passenger_id", session.user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        throw error;
+      }
+
+      allPayments = data || [];
+
+      updateSummary();
+
+      renderPayments();
+
+    } catch (error) {
+
+      console.error("Waylo payment history error:", error);
+
+      showError(
+        "We couldn't retrieve your payment records. Please try again."
+      );
+    }
+  }
+
+
+  /* =========================================
+     SUMMARY
+  ========================================= */
+
+  function updateSummary() {
+
+    let paidAmount = 0;
+    let pending = 0;
+
+    allPayments.forEach(payment => {
+
+      const status = normalizeStatus(payment.status);
+
+      if (status === "success") {
+
+        paidAmount += Number(
+          payment.amount_kobo || 0
+        );
+
+      }
+
+      if (status === "pending") {
+        pending++;
+      }
+
+    });
+
+    totalPaid.textContent =
+      formatMoney(paidAmount);
+
+    transactionCount.textContent =
+      allPayments.length.toLocaleString("en-NG");
+
+    pendingCount.textContent =
+      pending.toLocaleString("en-NG");
+  }
+
+
+  /* =========================================
+     PAYMENT DISPLAY
+  ========================================= */
+
+  function renderPayments() {
+
+    const selectedFilter = paymentFilter.value;
+
+    const filteredPayments = allPayments.filter(payment => {
+
+      const status = normalizeStatus(payment.status);
+
+      return (
+        selectedFilter === "all" ||
+        selectedFilter === status
+      );
+
+    });
+
+    if (!filteredPayments.length) {
+
+      paymentHistory.innerHTML = `
+        <div class="empty-state">
+
+          <div class="empty-icon">₦</div>
+
+          <h3>
+            ${
+              allPayments.length
+                ? "No matching transactions"
+                : "No payment records yet"
+            }
+          </h3>
+
+          <p>
+            ${
+              allPayments.length
+                ? "Try selecting a different payment filter."
+                : "When Waylo records your first payment, it will appear here."
+            }
+          </p>
+
+        </div>
+      `;
+
+      return;
+    }
+
+
+    paymentHistory.innerHTML =
+      filteredPayments.map(payment => {
+
+        const status =
+          normalizeStatus(payment.status);
+
+        const amount =
+          formatMoney(
+            payment.amount_kobo,
+            payment.currency || "NGN"
+          );
+
+        const method =
+          escapeHTML(
+            payment.method || "Payment method unavailable"
+          );
+
+        const reference =
+          escapeHTML(
+            payment.provider_reference ||
+            payment.reference ||
+            payment.id ||
+            "Reference unavailable"
+          );
+
+        const date =
+          escapeHTML(
+            formatDate(payment.created_at)
+          );
+
+        return `
+
+          <article class="payment-row">
+
+            <div class="payment-main">
+
+              <div class="payment-title">
+                Waylo ride payment
+              </div>
+
+              <div class="payment-meta">
+                ${date}<br>
+                ${method}<br>
+                Reference: ${reference}
+              </div>
+
+            </div>
+
+            <div class="payment-amount">
+              ${escapeHTML(amount)}
+            </div>
+
+            <span class="status ${getStatusClass(status)}">
+              ${getStatusLabel(status)}
+            </span>
+
+          </article>
+
+        `;
+
+      }).join("");
+  }
+
+
+  /* =========================================
+     FILTER
+  ========================================= */
+
+  paymentFilter.addEventListener(
+    "change",
+    renderPayments
+  );
+
+
+  /* =========================================
+     AUTH STATE
+  ========================================= */
+
+  supabase.auth.onAuthStateChange(
+    (event) => {
+
+      if (event === "SIGNED_OUT") {
+        window.location.replace("login.html");
+      }
+
+    }
+  );
+
+
+  /* =========================================
+     START
+  ========================================= */
+
+  loadPayments();
+
+</script>
+
+</body>
+  </html>
