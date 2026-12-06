@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111613">
+
+  <title>Waylo — Passenger</title>
+
+  <link rel="stylesheet" href="../css/global.css">
+
+  <style>
+    :root {
+      --passenger-bg: #111613;
+      --passenger-panel: #19211d;
+      --passenger-card: #202a24;
+      --passenger-border: rgba(255,255,255,.09);
+      --passenger-muted: #9ba69e;
+      --passenger-text: #f4f5ef;
+      --passenger-lime: #c9ec72;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--passenger-bg);
+      color: var(--passenger-text);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .passenger-app {
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    /* HEADER */
+
+    .topbar {
+      height: 76px;
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--passenger-border);
+      background: rgba(17,22,19,.96);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+    }
+
+    .brand-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--passenger-lime);
+      color: #111613;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .location-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--passenger-muted);
+      font-size: 12px;
+    }
+
+    .location-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--passenger-lime);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(201,236,114,.5);
+    }
+
+    .profile-button {
+      width: 39px;
+      height: 39px;
+      border-radius: 50%;
+      border: 1px solid var(--passenger-border);
+      background: var(--passenger-card);
+      color: var(--passenger-lime);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    /* MAIN LAYOUT */
+
+    .dashboard {
+      width: min(1250px, 90%);
+      margin: 36px auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .main-column {
+      min-width: 0;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .eyebrow {
+      color: var(--passenger-lime);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .welcome h1 {
+      font-size: clamp(30px, 4vw, 43px);
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .welcome p {
+      color: var(--passenger-muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    /* MAP */
+
+    .map-card {
+      height: 340px;
+      border: 1px solid var(--passenger-border);
+      border-radius: 23px;
+      overflow: hidden;
+      position: relative;
+      background: #1b2420;
+      margin-bottom: 27px;
+    }
+
+    .map-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(17,22,19,.08),
+        rgba(17,22,19,.03) 50%,
+        rgba(17,22,19,.55)
+      );
+      pointer-events: none;
+    }
+
+    .map-label {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      padding: 9px 12px;
+      background: rgba(17,22,19,.88);
+      border: 1px solid var(--passenger-border);
+      border-radius: 30px;
+      font-size: 10px;
+      color: var(--passenger-muted);
+      backdrop-filter: blur(10px);
+    }
+
+    .map-label span {
+      color: var(--passenger-lime);
+      margin-right: 5px;
+    }
+
+    .map-location-button {
+      position: absolute;
+      right: 17px;
+      bottom: 18px;
+      width: 43px;
+      height: 43px;
+      border-radius: 14px;
+      border: 1px solid var(--passenger-border);
+      background: #19211d;
+      color: var(--passenger-lime);
+      font-size: 19px;
+      display: grid;
+      place-items: center;
+    }
+
+    .map-caption {
+      position: absolute;
+      left: 18px;
+      bottom: 19px;
+      color: rgba(255,255,255,.72);
+      font-size: 10px;
+    }
+
+    /* BOOKING PANEL */
+
+    .booking-card {
+      background: var(--passenger-panel);
+      border: 1px solid var(--passenger-border);
+      border-radius: 22px;
+      padding: 25px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-heading h2 {
+      font-size: 19px;
+      margin: 0;
+      letter-spacing: -.5px;
+    }
+
+    .section-heading span {
+      color: var(--passenger-muted);
+      font-size: 11px;
+    }
+
+    .booking-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .input-group {
+      min-width: 0;
+    }
+
+    .input-group label {
+      display: block;
+      color: var(--passenger-muted);
+      font-size: 11px;
+      margin-bottom: 9px;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--passenger-card);
+      border: 1px solid var(--passenger-border);
+      border-radius: 12px;
+      padding: 0 13px;
+      min-height: 51px;
+    }
+
+    .input-symbol {
+      color: var(--passenger-lime);
+      font-size: 16px;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--passenger-text);
+      font-size: 12px;
+    }
+
+    .input-wrap input::placeholder {
+      color: #7e8981;
+    }
+
+    .booking-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 19px;
+    }
+
+    .primary-button {
+      flex: 1;
+      min-height: 49px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--passenger-lime);
+      color: #111613;
+      font-size: 12px;
+      font-weight: 800;
+      transition: transform .2s, opacity .2s;
+    }
+
+    .primary-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .secondary-button {
+      min-height: 49px;
+      padding: 0 17px;
+      border-radius: 12px;
+      border: 1px solid var(--passenger-border);
+      background: transparent;
+      color: var(--passenger-text);
+      font-size: 12px;
+    }
+
+    /* RIDE OPTIONS */
+
+    .ride-section {
+      margin-top: 32px;
+    }
+
+    .ride-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+    }
+
+    .ride-option {
+      text-align: left;
+      border: 1px solid var(--passenger-border);
+      background: var(--passenger-panel);
+      border-radius: 17px;
+      padding: 17px 14px;
+      color: var(--passenger-text);
+      transition: border-color .2s, background .2s;
+    }
+
+    .ride-option:hover,
+    .ride-option.selected {
+      border-color: var(--passenger-lime);
+      background: #222d25;
+    }
+
+    .ride-icon {
+      width: 37px;
+      height: 37px;
+      display: grid;
+      place-items: center;
+      background: var(--passenger-card);
+      border-radius: 11px;
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+
+    .ride-option strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .ride-option small {
+      color: var(--passenger-muted);
+      font-size: 10px;
+    }
+
+    /* RIGHT COLUMN */
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .side-card {
+      padding: 22px;
+      background: var(--passenger-panel);
+      border: 1px solid var(--passenger-border);
+      border-radius: 20px;
+    }
+
+    .side-card h3 {
+      margin: 0 0 16px;
+      font-size: 15px;
+    }
+
+    .location-status {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 13px;
+      background: var(--passenger-card);
+    }
+
+    .status-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(201,236,114,.12);
+      color: var(--passenger-lime);
+      flex-shrink: 0;
+    }
+
+    .location-status strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .location-status p {
+      margin: 0;
+      color: var(--passenger-muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--passenger-border);
+    }
+
+    .recent-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .recent-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--passenger-card);
+      color: var(--passenger-lime);
+    }
+
+    .recent-item strong {
+      display: block;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .recent-item small {
+      color: var(--passenger-muted);
+      font-size: 10px;
+    }
+
+    .recent-empty {
+      color: var(--passenger-muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    /* SAFETY CARD */
+
+    .safety-card {
+      background: linear-gradient(145deg, #263327, #19211d);
+      border: 1px solid rgba(201,236,114,.2);
+    }
+
+    .safety-card h3 {
+      color: var(--passenger-lime);
+    }
+
+    .safety-card p {
+      color: #c0c9bf;
+      font-size: 11px;
+      line-height: 1.7;
+      margin: 0 0 16px;
+    }
+
+    .text-link {
+      color: var(--passenger-lime);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* UPCOMING */
+
+    .journey-placeholder {
+      padding: 18px;
+      border: 1px dashed rgba(255,255,255,.15);
+      border-radius: 13px;
+      color: var(--passenger-muted);
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    /* BOTTOM NAV */
+
+    .bottom-nav {
+      display: none;
+    }
+
+    /* MESSAGE */
+
+    .notice {
+      display: none;
+      margin-top: 15px;
+      padding: 13px 15px;
+      background: rgba(201,236,114,.09);
+      border: 1px solid rgba(201,236,114,.2);
+      border-radius: 12px;
+      color: var(--passenger-lime);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .notice.show {
+      display: block;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 950px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      .side-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .side-card:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        height: 65px;
+        padding: 0 5%;
+      }
+
+      .brand {
+        font-size: 23px;
+      }
+
+      .location-indicator {
+        display: none;
+      }
+
+      .dashboard {
+        width: 90%;
+        margin: 27px auto;
+        gap: 25px;
+      }
+
+      .welcome h1 {
+        font-size: 34px;
+      }
+
+      .map-card {
+        height: 250px;
+        border-radius: 18px;
+      }
+
+      .booking-card {
+        padding: 19px;
+      }
+
+      .booking-inputs {
+        grid-template-columns: 1fr;
+      }
+
+      .booking-actions {
+        flex-direction: column;
+      }
+
+      .primary-button,
+      .secondary-button {
+        width: 100%;
+      }
+
+      .ride-options {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .ride-option:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .side-column {
+        display: flex;
+      }
+
+      .side-card:last-child {
+        grid-column: auto;
+      }
+
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 70px;
+        padding: 8px 5% calc(8px + env(safe-area-inset-bottom));
+        background: rgba(17,22,19,.97);
+        border-top: 1px solid var(--passenger-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        z-index: 30;
+        backdrop-filter: blur(15px);
+      }
+
+      .bottom-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        color: var(--passenger-muted);
+        font-size: 9px;
+      }
+
+      .bottom-nav a span {
+        font-size: 18px;
+      }
+
+      .bottom-nav a.active {
+        color: var(--passenger-lime);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="passenger-app">
+
+    <!-- HEADER -->
+    <header class="topbar">
+
+      <a href="../index.html" class="brand" aria-label="Waylo home">
+        <span class="brand-icon">W</span>
+        waylo
+      </a>
+
+      <div class="topbar-right">
+
+        <div class="location-indicator">
+          <span class="location-dot"></span>
+          <span id="headerLocation">Location not detected</span>
+        </div>
+
+        <a href="profile.html" class="profile-button" id="profileInitials">
+          ?
+        </a>
+
+      </div>
+
+    </header>
+
+
+    <!-- DASHBOARD -->
+    <main class="dashboard">
+
+      <section class="main-column">
+
+        <!-- WELCOME -->
+        <div class="welcome">
+
+          <div class="eyebrow">Passenger dashboard</div>
+
+          <h1 id="welcomeHeading">
+            Where are we<br>heading today?
+          </h1>
+
+          <p>
+            Your journey starts here. Choose where you want to go.
+          </p>
+
+        </div>
+
+
+        <!-- MAP PREVIEW -->
+        <section class="map-card" aria-label="Illustrative map preview">
+
+          <svg class="map-art"
+               viewBox="0 0 900 450"
+               preserveAspectRatio="xMidYMid slice"
+               xmlns="http://www.w3.org/2000/svg">
+
+            <rect width="900" height="450" fill="#202b25"/>
+
+            <!-- MAP BLOCKS -->
+            <g fill="#29362e" stroke="#354239" stroke-width="2">
+
+              <path d="M0 0 H220 L180 110 H0 Z"/>
+              <path d="M260 0 H490 L440 100 H230 Z"/>
+              <path d="M530 0 H900 V120 H500 Z"/>
+
+              <path d="M0 160 H160 L210 280 H0 Z"/>
+              <path d="M220 140 H420 L390 260 H180 Z"/>
+              <path d="M470 145 H690 L720 270 H430 Z"/>
+              <path d="M750 150 H900 V290 H740 Z"/>
+
+              <path d="M0 320 H200 L240 450 H0 Z"/>
+              <path d="M280 310 H470 L510 450 H260 Z"/>
+              <path d="M540 320 H720 L760 450 H520 Z"/>
+              <path d="M790 320 H900 V450 H770 Z"/>
+
+            </g>
+
+            <!-- ROAD NETWORK -->
+            <g fill="none"
+               stroke="#647166"
+               stroke-width="12"
+               opacity=".45">
+
+              <path d="M-20 120 C180 150 260 100 430 150 S720 220 930 100"/>
+              <path d="M120 -30 C170 100 220 200 300 480"/>
+              <path d="M560 -20 C520 120 610 220 570 480"/>
+              <path d="M-20 290 C180 250 330 330 480 290 S740 250 930 340"/>
+
+            </g>
+
+            <!-- ROAD DETAILS -->
+            <g fill="none"
+               stroke="#91a08f"
+               stroke-width="2"
+               stroke-dasharray="10 13"
+               opacity=".55">
+
+              <path d="M-20 120 C180 150 260 100 430 150 S720 220 930 100"/>
+              <path d="M120 -30 C170 100 220 200 300 480"/>
+              <path d="M560 -20 C520 120 610 220 570 480"/>
+
+            </g>
+
+            <!-- ROUTE -->
+            <path d="M180 335 C260 300 330 330 400 260 S550 170 690 125"
+                  fill="none"
+                  stroke="#c9ec72"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  stroke-dasharray="3 12"/>
+
+            <!-- PICKUP POINT -->
+            <circle cx="180" cy="335" r="16"
+                    fill="#c9ec72"
+                    opacity=".18"/>
+
+            <circle cx="180" cy="335" r="7"
+                    fill="#c9ec72"/>
+
+            <!-- DESTINATION POINT -->
+            <circle cx="690" cy="125" r="17"
+                    fill="#c9ec72"
+                    opacity=".18"/>
+
+            <circle cx="690" cy="125" r="7"
+                    fill="#c9ec72"/>
+
+          </svg>
+
+          <div class="map-overlay"></div>
+
+          <div class="map-label">
+            <span>●</span>
+            Illustrative route preview
+          </div>
+
+          <div class="map-caption">
+            Live map will appear when maps integration is connected.
+          </div>
+
+          <button
+            class="map-location-button"
+            id="mapLocationButton"
+            type="button"
+            aria-label="Find my location">
+            ◎
+          </button>
+
+        </section>
+
+
+        <!-- BOOKING -->
+        <section class="booking-card">
+
+          <div class="section-heading">
+            <h2>Plan your journey</h2>
+            <span>Ride booking</span>
+          </div>
+
+          <div class="booking-inputs">
+
+            <div class="input-group">
+
+              <label for="pickupInput">Pickup location</label>
+
+              <div class="input-wrap">
+                <span class="input-symbol">◎</span>
+
+                <input
+                  id="pickupInput"
+                  type="text"
+                  placeholder="Enter pickup location"
+                  autocomplete="off">
+              </div>
+
+            </div>
+
+
+            <div class="input-group">
+
+              <label for="destinationInput">Where to?</label>
+
+              <div class="input-wrap">
+                <span class="input-symbol">⌖</span>
+
+                <input
+                  id="destinationInput"
+                  type="text"
+                  placeholder="Enter your destination"
+                  autocomplete="off">
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="booking-actions">
+
+            <button
+              class="primary-button"
+              id="previewJourneyButton"
+              type="button">
+              Continue to ride options →
+            </button>
+
+            <button
+              class="secondary-button"
+              id="useLocationButton"
+              type="button">
+              Use my location
+            </button>
+
+          </div>
+
+          <div class="notice" id="bookingNotice" role="status"></div>
+
+        </section>
+
+
+        <!-- RIDE CATEGORIES -->
+        <section class="ride-section">
+
+          <div class="section-heading">
+            <h2>Choose your ride</h2>
+            <span>Ride categories</span>
+          </div>
+
+          <div class="ride-options">
+
+            <button class="ride-option selected"
+                    data-category="standard"
+                    type="button">
+
+              <div class="ride-icon">🚗</div>
+
+              <strong>Standard</strong>
+
+              <small>Everyday journeys</small>
+
+            </button>
+
+
+            <button class="ride-option"
+                    data-category="comfort"
+                    type="button">
+
+              <div class="ride-icon">🚘</div>
+
+              <strong>Comfort</strong>
+
+              <small>Extra comfort</small>
+
+            </button>
+
+
+            <button class="ride-option"
+                    data-category="campus"
+                    type="button">
+
+              <div class="ride-icon">🎓</div>
+
+              <strong>Campus</strong>
+
+              <small>Campus journeys</small>
+
+            </button>
+
+          </div>
+
+          <div class="notice" id="categoryNotice" role="status"></div>
+
+        </section>
+
+      </section>
+
+
+      <!-- SIDE COLUMN -->
+      <aside class="side-column">
+
+
+        <!-- LOCATION -->
+        <section class="side-card">
+
+          <h3>Your location</h3>
+
+          <div class="location-status">
+
+            <div class="status-icon">◎</div>
+
+            <div>
+              <strong id="locationStatusTitle">
+                Location unavailable
+              </strong>
+
+              <p id="locationStatusText">
+                Allow location access to help identify your pickup point.
+              </p>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- RECENT DESTINATIONS -->
+        <section class="side-card">
+
+          <h3>Recent destinations</h3>
+
+          <div class="recent-list" id="recentDestinations">
+
+            <p class="recent-empty">
+              Your recent destinations will appear here after you complete journeys.
+            </p>
+
+          </div>
+
+        </section>
+
+
+        <!-- UPCOMING JOURNEY -->
+        <section class="side-card">
+
+          <h3>Upcoming journey</h3>
+
+          <div class="journey-placeholder">
+            You don't have any scheduled journeys yet.
+            Your planned trips will appear here.
+          </div>
+
+        </section>
+
+
+        <!-- SAFETY -->
+        <section class="side-card safety-card">
+
+          <h3>Your safety matters.</h3>
+
+          <p>
+            Waylo is being built with driver verification, trip PINs,
+            journey sharing and in-trip assistance in mind.
+          </p>
+
+          <a href="safety.html" class="text-link">
+            Explore safety features →
+          </a>
+
+        </section>
+
+
+      </aside>
+
+    </main>
+
+
+    <!-- MOBILE NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Passenger navigation">
+
+      <a href="index.html" class="active">
+        <span>⌂</span>
+        Home
+      </a>
+
+      <a href="activity.html">
+        <span>◷</span>
+        Activity
+      </a>
+
+      <a href="safety.html">
+        <span>◇</span>
+        Safety
+      </a>
+
+      <a href="profile.html">
+        <span>○</span>
+        Profile
+      </a>
+
+    </nav>
+
+  </div>
+
+
+  <!-- JAVASCRIPT -->
+  <script type="module">
+
+    import { supabase } from "../js/supabase.js";
+
+    import {
+      getFriendlyErrorMessage,
+      getInitials
+    } from "../js/utilities.js";
+
+
+    const $ = (selector) => document.querySelector(selector);
+
+
+    const pickupInput = $("#pickupInput");
+    const destinationInput = $("#destinationInput");
+
+    const bookingNotice = $("#bookingNotice");
+    const categoryNotice = $("#categoryNotice");
+
+
+    let selectedCategory = "standard";
+    let currentCoordinates = null;
+
+
+    // --------------------------------------------------
+    // AUTHENTICATION
+    // --------------------------------------------------
+
+    async function checkPassengerSession() {
+
+      try {
+
+        const {
+          data: { session },
+          error
+        } = await supabase.auth.getSession();
+
+        if (error) {
+          throw error;
+        }
+
+        if (!session) {
+
+          window.location.replace("login.html");
+
+          return null;
+        }
+
+        return session;
+
+      } catch (error) {
+
+        console.error("Session check failed:", error);
+
+        showNotice(
+          bookingNotice,
+          "We couldn't verify your session. Please sign in again."
+        );
+
+        return null;
+      }
+
+    }
+
+
+    // --------------------------------------------------
+    // PASSENGER DETAILS
+    // --------------------------------------------------
+
+    async function loadPassengerDetails() {
+
+      const session = await checkPassengerSession();
+
+      if (!session) return;
+
+      const user = session.user;
+
+      const metadata = user.user_metadata || {};
+
+      const firstName =
+        metadata.first_name ||
+        metadata.full_name?.split(" ")[0] ||
+        "there";
+
+      $("#welcomeHeading").innerHTML =
+        `Welcome back,<br>${escapeHTML(firstName)}.`;
+
+      const initials = getInitials(
+        metadata.full_name ||
+        user.email ||
+        "Passenger"
+      );
+
+      $("#profileInitials").textContent = initials;
+
+    }
+
+
+    // --------------------------------------------------
+    // LOCATION
+    // --------------------------------------------------
+
+    function getPassengerLocation() {
+
+      if (!navigator.geolocation) {
+
+        updateLocationStatus(
+          "Location not supported",
+          "Your browser does not support location access."
+        );
+
+        return;
+      }
+
+      updateLocationStatus(
+        "Finding your location...",
+        "Please allow location access when your browser asks."
+      );
+
+      navigator.geolocation.getCurrentPosition(
+
+        (position) => {
+
+          currentCoordinates = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy
+          };
+
+          const accuracy = Math.round(
+            position.coords.accuracy
+          );
+
+          updateLocationStatus(
+            "Location detected",
+            `GPS accuracy: approximately ${accuracy} metres.`
+          );
+
+          $("#headerLocation").textContent =
+            "Location detected";
+
+          if (!pickupInput.value.trim()) {
+
+            pickupInput.value = "Current location";
+
+          }
+
+        },
+
+        (error) => {
+
+          let message = "We couldn't access your location.";
+
+          if (error.code === error.PERMISSION_DENIED) {
+            message = "Location permission was denied. You can enter your pickup manually.";
+          }
+
+          if (error.code === error.POSITION_UNAVAILABLE) {
+            message = "Your current location is unavailable. Try again or enter it manually.";
+          }
+
+          if (error.code === error.TIMEOUT) {
+            message = "Location request timed out. Please try again.";
+          }
+
+          updateLocationStatus(
+            "Location unavailable",
+            message
+          );
+
+          $("#headerLocation").textContent =
+            "Location unavailable";
+
+        },
+
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 30000
+        }
+
+      );
+
+    }
+
+
+    function updateLocationStatus(title, message) {
+
+      $("#locationStatusTitle").textContent = title;
+
+      $("#locationStatusText").textContent = message;
+
+    }
+
+
+    // --------------------------------------------------
+    // NOTICES
+    // --------------------------------------------------
+
+    function showNotice(element, message) {
+
+      element.textContent = message;
+
+      element.classList.add("show");
+
+    }
+
+
+    function hideNotice(element) {
+
+      element.textContent = "";
+
+      element.classList.remove("show");
+
+    }
+
+
+    // --------------------------------------------------
+    // SAFE TEXT HANDLING
+    // --------------------------------------------------
+
+    function escapeHTML(value) {
+
+      return String(value).replace(/[&<>"']/g, (character) => {
+
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        };
+
+        return entities[character];
+
+      });
+
+    }
+
+
+    // --------------------------------------------------
+    // RIDE CATEGORY
+    // --------------------------------------------------
+
+    document.querySelectorAll(".ride-option").forEach((button) => {
+
+      button.addEventListener("click", () => {
+
+        document.querySelectorAll(".ride-option").forEach((option) => {
+
+          option.classList.remove("selected");
+
+        });
+
+        button.classList.add("selected");
+
+        selectedCategory = button.dataset.category;
+
+        hideNotice(categoryNotice);
+
+      });
+
+    });
+
+
+    // --------------------------------------------------
+    // USE LOCATION BUTTONS
+    // --------------------------------------------------
+
+    $("#useLocationButton").addEventListener("click", () => {
+
+      getPassengerLocation();
+
+    });
+
+
+    $("#mapLocationButton").addEventListener("click", () => {
+
+      getPassengerLocation();
+
+    });
+
+
+    // --------------------------------------------------
+    // JOURNEY PREVIEW
+    // --------------------------------------------------
+
+    $("#previewJourneyButton").addEventListener("click", () => {
+
+      hideNotice(bookingNotice);
+
+      const pickup = pickupInput.value.trim();
+
+      const destination = destinationInput.value.trim();
+
+      if (!pickup) {
+
+        showNotice(
+          bookingNotice,
+          "Please enter your pickup location first."
+        );
+
+        pickupInput.focus();
+
+        return;
+      }
+
+      if (!destination) {
+
+        showNotice(
+          bookingNotice,
+          "Please enter your destination."
+        );
+
+        destinationInput.focus();
+
+        return;
+      }
+
+      showNotice(
+        bookingNotice,
+
+        `Journey details captured: ${pickup} → ${destination}. ` +
+        `Selected category: ${selectedCategory}. ` +
+        `Actual booking is not available yet because the ride backend and maps integration have not been connected.`
+      );
+
+    });
+
+
+    // --------------------------------------------------
+    // AUTH STATE CHANGES
+    // --------------------------------------------------
+
+    supabase.auth.onAuthStateChange((event, session) => {
+
+      if (event === "SIGNED_OUT" || !session) {
+
+        window.location.replace("login.html");
+
+      }
+
+    });
+
+
+    // --------------------------------------------------
+    // INITIALISE DASHBOARD
+    // --------------------------------------------------
+
+    await loadPassengerDetails();
+
+  </script>
+
+</body>
+  </html>
