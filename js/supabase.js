@@ -29,8 +29,7 @@ import { createClient } from
 // Replace these placeholders with your actual
 // Supabase project credentials.
 
-const SUPABASE_URL =
-    "https://YOUR-PROJECT-ID.supabase.co";
+const SUPABASE_URL = "https://acvabshqydflcaoliljy.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
     "YOUR-SUPABASE-PUBLISHABLE-KEY";
