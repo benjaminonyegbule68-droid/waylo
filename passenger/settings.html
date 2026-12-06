@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#111613">
+
+    <title>Settings | Waylo</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+
+    <style>
+
+        :root {
+            --settings-bg: #111613;
+            --settings-card: #19211b;
+            --settings-hover: #202a23;
+            --settings-border: rgba(255,255,255,.08);
+            --settings-muted: #9ba69d;
+            --settings-lime: #c9ec72;
+            --settings-danger: #ff7777;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--settings-bg);
+            color: #f4f6f2;
+        }
+
+        /* LAYOUT */
+
+        .settings-layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* SIDEBAR */
+
+        .settings-sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            padding: 30px 20px;
+            border-right: 1px solid var(--settings-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 55px;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: var(--settings-lime);
+            color: #151b13;
+            border-radius: 11px;
+            font-weight: 900;
+        }
+
+        .sidebar-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #758078;
+            margin: 0 0 14px 10px;
+        }
+
+        .sidebar-links {
+            display: grid;
+            gap: 7px;
+        }
+
+        .sidebar-links a {
+            color: #aab4ac;
+            text-decoration: none;
+            padding: 12px 13px;
+            border-radius: 10px;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .sidebar-links a:hover,
+        .sidebar-links a.active {
+            background: #202a23;
+            color: var(--settings-lime);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+            border-top: 1px solid var(--settings-border);
+        }
+
+        /* MAIN */
+
+        .settings-main {
+            flex: 1;
+            min-width: 0;
+            max-width: 1450px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 38px 5%;
+        }
+
+        .settings-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 38px;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: var(--settings-muted);
+        }
+
+        .breadcrumb span {
+            color: white;
+        }
+
+        .account-link {
+            text-decoration: none;
+            color: var(--settings-lime);
+            font-size: 13px;
+        }
+
+        /* PAGE HEADER */
+
+        .settings-heading {
+            margin-bottom: 35px;
+        }
+
+        .settings-heading h1 {
+            font-size: clamp(29px, 4vw, 39px);
+            letter-spacing: -1.3px;
+            margin: 0 0 10px;
+        }
+
+        .settings-heading p {
+            color: var(--settings-muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* SETTINGS SECTIONS */
+
+        .settings-section {
+            margin-bottom: 28px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            margin: 0 0 7px;
+        }
+
+        .section-description {
+            color: var(--settings-muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 0 0 16px;
+        }
+
+        .settings-card {
+            background: var(--settings-card);
+            border: 1px solid var(--settings-border);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--settings-border);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            min-width: 0;
+        }
+
+        .setting-info h3 {
+            font-size: 13px;
+            margin: 0 0 6px;
+        }
+
+        .setting-info p {
+            color: var(--settings-muted);
+            font-size: 11px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .setting-action {
+            flex-shrink: 0;
+        }
+
+        .setting-link {
+            text-decoration: none;
+            color: var(--settings-lime);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* TOGGLES */
+
+        .toggle {
+            position: relative;
+            width: 43px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: #39433c;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .toggle-slider::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: .2s;
+        }
+
+        .toggle input:checked + .toggle-slider {
+            background: var(--settings-lime);
+        }
+
+        .toggle input:checked + .toggle-slider::before {
+            transform: translateX(19px);
+            background: #151b13;
+        }
+
+        .toggle input:focus-visible + .toggle-slider {
+            outline: 2px solid white;
+            outline-offset: 3px;
+        }
+
+        /* STATUS BADGES */
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 30px;
+            background: rgba(201,236,114,.1);
+            color: var(--settings-lime);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .coming-badge {
+            background: rgba(255,190,90,.09);
+            color: #d8bd8e;
+        }
+
+        /* BUTTONS */
+
+        .settings-button {
+            border: none;
+            background: var(--settings-lime);
+            color: #151b13;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .settings-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .danger-button {
+            background: rgba(255,119,119,.1);
+            color: var(--settings-danger);
+            border: 1px solid rgba(255,119,119,.2);
+        }
+
+        /* ACCOUNT CARD */
+
+        .account-summary {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .account-avatar {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            background: rgba(201,236,114,.12);
+            color: var(--settings-lime);
+            border-radius: 50%;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .account-summary h3 {
+            margin: 0 0 5px;
+            font-size: 14px;
+        }
+
+        .account-summary p {
+            margin: 0;
+            color: var(--settings-muted);
+            font-size: 11px;
+        }
+
+        /* NOTICES */
+
+        .settings-notice {
+            padding: 16px 18px;
+            border-radius: 11px;
+            background: rgba(255,190,90,.07);
+            border: 1px solid rgba(255,190,90,.2);
+            color: #d8bd8e;
+            font-size: 11px;
+            line-height: 1.8;
+            margin-top: 15px;
+        }
+
+        .settings-message {
+            display: none;
+            padding: 12px 15px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .settings-message.success {
+            display: block;
+            background: rgba(201,236,114,.09);
+            color: var(--settings-lime);
+            border: 1px solid rgba(201,236,114,.2);
+        }
+
+        .settings-message.error {
+            display: block;
+            background: rgba(255,119,119,.08);
+            color: var(--settings-danger);
+            border: 1px solid rgba(255,119,119,.2);
+        }
+
+        /* FOOTER */
+
+        .settings-footer {
+            border-top: 1px solid var(--settings-border);
+            padding: 25px 0;
+            margin-top: 45px;
+            color: #778279;
+            font-size: 11px;
+        }
+
+        /* MOBILE */
+
+        .mobile-nav {
+            display: none;
+        }
+
+        @media(max-width: 1000px) {
+
+            .settings-sidebar {
+                display: none;
+            }
+
+            .settings-main {
+                padding: 28px 24px 110px;
+            }
+
+            .mobile-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 100;
+                display: flex;
+                justify-content: space-around;
+                background: #19211b;
+                border-top: 1px solid var(--settings-border);
+                padding: 13px 5px;
+            }
+
+            .mobile-nav a {
+                text-decoration: none;
+                color: #9ba69d;
+                font-size: 10px;
+                text-align: center;
+            }
+
+            .mobile-nav a.active {
+                color: var(--settings-lime);
+            }
+        }
+
+        @media(max-width: 560px) {
+
+            .settings-main {
+                padding: 22px 16px 105px;
+            }
+
+            .setting-row {
+                padding: 17px;
+                gap: 12px;
+            }
+
+            .setting-info h3 {
+                font-size: 12px;
+            }
+
+            .setting-info p {
+                font-size: 10px;
+            }
+
+            .settings-topbar {
+                margin-bottom: 28px;
+            }
+
+            .settings-heading {
+                margin-bottom: 28px;
+            }
+
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="settings-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="settings-sidebar">
+
+        <a href="index.html" class="settings-brand">
+            <span class="brand-mark">W</span>
+            WAYLO
+        </a>
+
+        <p class="sidebar-label">Passenger</p>
+
+        <nav class="sidebar-links">
+
+            <a href="index.html">⌂ &nbsp; Home</a>
+
+            <a href="activity.html">◷ &nbsp; My activity</a>
+
+            <a href="safety.html">◇ &nbsp; Safety centre</a>
+
+            <a href="profile.html">◉ &nbsp; My profile</a>
+
+            <a href="support.html">? &nbsp; Help & support</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <p class="sidebar-label">Account</p>
+
+            <nav class="sidebar-links">
+
+                <a href="settings.html" class="active">
+                    ⚙ &nbsp; Settings
+                </a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="settings-main" id="settingsContent" hidden>
+
+        <header class="settings-topbar">
+
+            <div class="breadcrumb">
+                Passenger / <span>Settings</span>
+            </div>
+
+            <a href="profile.html" class="account-link">
+                My profile →
+            </a>
+
+        </header>
+
+
+        <!-- PAGE HEADING -->
+
+        <section class="settings-heading">
+
+            <h1>Settings</h1>
+
+            <p>
+                Manage your preferences, privacy and account security.
+                Make Waylo work the way you want.
+            </p>
+
+        </section>
+
+
+        <div id="settingsMessage"
+             class="settings-message"
+             role="status"
+             aria-live="polite">
+        </div>
+
+
+        <!-- ACCOUNT -->
+
+        <section class="settings-section">
+
+            <h2 class="section-title">Your account</h2>
+
+            <p class="section-description">
+                Your basic passenger account information.
+            </p>
+
+            <div class="settings-card">
+
+                <div class="setting-row">
+
+                    <div class="account-summary">
+
+                        <div class="account-avatar"
+                             id="accountInitials">
+                            W
+                        </div>
+
+                        <div>
+
+                            <h3 id="accountName">
+                                Passenger
+                            </h3>
+
+                            <p id="accountEmail">
+                                Loading account...
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <a href="profile.html"
+                       class="setting-link">
+                        Edit profile →
+                    </a>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Account type</h3>
+
+                        <p>
+                            Your current Waylo account category.
+                        </p>
+
+                    </div>
+
+                    <div class="setting-action">
+                        <span class="status-badge">
+                            Passenger
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- NOTIFICATIONS -->
+
+        <section class="settings-section">
+
+            <h2 class="section-title">Notifications</h2>
+
+            <p class="section-description">
+                Manage the types of updates you would like to receive.
+            </p>
+
+            <div class="settings-card">
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Journey updates</h3>
+
+                        <p>
+                            Updates about driver assignment,
+                            pickup and journey progress.
+                        </p>
+
+                    </div>
+
+                    <span class="status-badge coming-badge">
+                        Coming soon
+                    </span>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Safety notifications</h3>
+
+                        <p>
+                            Important safety-related notifications
+                            and alerts.
+                        </p>
+
+                    </div>
+
+                    <span class="status-badge coming-badge">
+                        Coming soon
+                    </span>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Promotional messages</h3>
+
+                        <p>
+                            Optional offers, announcements and
+                            promotional information.
+                        </p>
+
+                    </div>
+
+                    <span class="status-badge coming-badge">
+                        Coming soon
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PRIVACY -->
+
+        <section class="settings-section">
+
+            <h2 class="section-title">Privacy and location</h2>
+
+            <p class="section-description">
+                Understand how Waylo handles your personal
+                information and location.
+            </p>
+
+            <div class="settings-card">
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Location permission</h3>
+
+                        <p>
+                            Location access is requested by your
+                            device when you use location-dependent
+                            features.
+                        </p>
+
+                    </div>
+
+                    <span class="status-badge coming-badge">
+                        Device controlled
+                    </span>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Emergency location sharing</h3>
+
+                        <p>
+                            Share selected safety and journey
+                            information with trusted contacts
+                            during an emergency.
+                        </p>
+
+                    </div>
+
+                    <span class="status-badge coming-badge">
+                        In development
+                    </span>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Privacy information</h3>
+
+                        <p>
+                            Learn how Waylo plans to collect,
+                            use and protect your information.
+                        </p>
+
+                    </div>
+
+                    <a href="../privacy.html"
+                       class="setting-link">
+                        View policy →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- EMERGENCY CONTACTS -->
+
+        <section class="settings-section">
+
+            <h2 class="section-title">Emergency contacts</h2>
+
+            <p class="section-description">
+                Choose trusted people who may receive your
+                safety information when you activate emergency sharing.
+            </p>
+
+            <div class="settings-card">
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Trusted contacts</h3>
+
+                        <p>
+                            Add and manage people you trust to receive
+                            your emergency notifications.
+                        </p>
+
+                    </div>
+
+                    <span class="status-badge coming-badge">
+                        Coming soon
+                    </span>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>One-time safety sharing</h3>
+
+                        <p>
+                            Share a temporary safety link containing
+                            approved information from your recent
+                            journeys and live location when available.
+                        </p>
+
+                    </div>
+
+                    <span class="status-badge coming-badge">
+                        In development
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="settings-notice">
+
+                <strong>Privacy:</strong>
+
+                Emergency contacts will not have permanent access
+                to your location or journey history.
+
+                The planned feature will require your explicit
+                activation and will provide time-limited access.
+
+            </div>
+
+        </section>
+
+
+        <!-- SECURITY -->
+
+        <section class="settings-section">
+
+            <h2 class="section-title">Security</h2>
+
+            <p class="section-description">
+                Protect your Waylo account.
+            </p>
+
+            <div class="settings-card">
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Password</h3>
+
+                        <p>
+                            Request a password reset link
+                            through your registered email address.
+                        </p>
+
+                    </div>
+
+                    <button class="settings-button"
+                            id="resetPasswordButton"
+                            type="button">
+
+                        Reset password
+
+                    </button>
+
+                </div>
+
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Account sessions</h3>
+
+                        <p>
+                            Sign out of your current Waylo session.
+                        </p>
+
+                    </div>
+
+                    <button class="settings-button danger-button"
+                            id="signOutButton"
+                            type="button">
+
+                        Sign out
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ACCOUNT MANAGEMENT -->
+
+        <section class="settings-section">
+
+            <h2 class="section-title">Account management</h2>
+
+            <p class="section-description">
+                Manage your account's future status.
+            </p>
+
+            <div class="settings-card">
+
+                <div class="setting-row">
+
+                    <div class="setting-info">
+
+                        <h3>Request account deletion</h3>
+
+                        <p>
+                            Request permanent deletion of your
+                            Waylo account and associated personal data,
+                            subject to applicable retention obligations.
+                        </p>
+
+                    </div>
+
+                    <span class="status-badge coming-badge">
+                        Not available yet
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="settings-footer">
+
+            © <span id="currentYear">2026</span> Waylo.
+            Your next move. Made better.
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- MOBILE NAVIGATION -->
+
+<nav class="mobile-nav" aria-label="Passenger navigation">
+
+    <a href="index.html">
+        <div>⌂</div>
+        Home
+    </a>
+
+    <a href="activity.html">
+        <div>◷</div>
+        Activity
+    </a>
+
+    <a href="safety.html">
+        <div>◇</div>
+        Safety
+    </a>
+
+    <a href="profile.html">
+        <div>◉</div>
+        Profile
+    </a>
+
+    <a href="settings.html" class="active">
+        <div>⚙</div>
+        Settings
+    </a>
+
+</nav>
+
+
+<!-- JAVASCRIPT -->
+
+<script type="module">
+
+    import { supabase } from "../js/supabase.js";
+
+
+    // ==========================================
+    // ELEMENTS
+    // ==========================================
+
+    const settingsContent =
+        document.getElementById("settingsContent");
+
+    const settingsMessage =
+        document.getElementById("settingsMessage");
+
+    const resetPasswordButton =
+        document.getElementById("resetPasswordButton");
+
+    const signOutButton =
+        document.getElementById("signOutButton");
+
+
+    let currentUser = null;
+
+
+    // ==========================================
+    // MESSAGE SYSTEM
+    // ==========================================
+
+    function showMessage(message, type = "success") {
+
+        settingsMessage.textContent = message;
+
+        settingsMessage.className =
+            "settings-message " + type;
+
+        settingsMessage.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
+    }
+
+
+    // ==========================================
+    // AUTHENTICATION
+    // ==========================================
+
+    function showAccessError(title, message, link, linkText) {
+
+        document.body.innerHTML = `
+
+            <div style="
+                max-width:500px;
+                margin:100px auto;
+                padding:30px;
+                background:#19211b;
+                border:1px solid rgba(255,255,255,.08);
+                border-radius:16px;
+                text-align:center;
+                color:white;
+                font-family:Arial,sans-serif;
+            ">
+
+                <h2>${title}</h2>
+
+                <p style="
+                    color:#9ba69d;
+                    line-height:1.7;
+                    font-size:13px;
+                ">
+                    ${message}
+                </p>
+
+                <a href="${link}" style="
+                    color:#c9ec72;
+                    display:inline-block;
+                    margin-top:12px;
+                ">
+                    ${linkText}
+                </a>
+
+            </div>
+
+        `;
+
+    }
+
+
+    async function checkPassengerAccess() {
+
+        try {
+
+            const {
+                data: { session },
+                error: sessionError
+            } = await supabase.auth.getSession();
+
+
+            if (sessionError) {
+                throw sessionError;
+            }
+
+
+            if (!session) {
+
+                window.location.replace("login.html");
+
+                return false;
+
+            }
+
+
+            currentUser = session.user;
+
+
+            const { data: profile, error } = await supabase
+
+                .from("profiles")
+
+                .select("first_name, last_name, role, is_active")
+
+                .eq("id", currentUser.id)
+
+                .single();
+
+
+            if (error || !profile) {
+
+                showAccessError(
+                    "Unable to load account",
+                    "We couldn't retrieve your passenger profile.",
+                    "index.html",
+                    "Return to dashboard"
+                );
+
+                return false;
+
+            }
+
+
+            if (profile.role !== "passenger") {
+
+                showAccessError(
+                    "Access restricted",
+                    "This section is available to passenger accounts only.",
+                    "../index.html",
+                    "Return to Waylo"
+                );
+
+                return false;
+
+            }
+
+
+            if (!profile.is_active) {
+
+                showAccessError(
+                    "Account unavailable",
+                    "Your account is currently inactive.",
+                    "../index.html",
+                    "Return to website"
+                );
+
+                return false;
+
+            }
+
+
+            // Populate account information.
+
+            const fullName = [
+
+                profile.first_name,
+
+                profile.last_name
+
+            ].filter(Boolean).join(" ") || "Passenger";
+
+
+            document.getElementById("accountName")
+                .textContent = fullName;
+
+
+            document.getElementById("accountEmail")
+                .textContent = currentUser.email || "No email available";
+
+
+            const initials = fullName
+
+                .split(/\s+/)
+
+                .filter(Boolean)
+
+                .map(part => part[0])
+
+                .join("")
+
+                .substring(0, 2)
+
+                .toUpperCase();
+
+
+            document.getElementById("accountInitials")
+                .textContent = initials || "W";
+
+
+            settingsContent.hidden = false;
+
+            return true;
+
+        } catch (error) {
+
+            console.error(
+                "Waylo settings authentication error:",
+                error
+            );
+
+
+            showAccessError(
+                "Something went wrong",
+                "We couldn't verify your account. Please sign in again.",
+                "login.html",
+                "Go to login"
+            );
+
+            return false;
+
+        }
+
+    }
+
+
+    // ==========================================
+    // PASSWORD RESET
+    // ==========================================
+
+    async function resetPassword() {
+
+        if (!currentUser || !currentUser.email) {
+
+            showMessage(
+                "Your registered email address could not be found.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        resetPasswordButton.disabled = true;
+
+        resetPasswordButton.textContent = "Sending...";
+
+
+        try {
+
+            const { error } = await supabase.auth
+                .resetPasswordForEmail(
+                    currentUser.email,
+                    {
+                        redirectTo:
+                            `${window.location.origin}/passenger/reset-password.html`
+                    }
+                );
+
+
+            if (error) {
+                throw error;
+            }
+
+
+            showMessage(
+                "If your email is eligible, a password reset link will be sent. Check your inbox."
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "Password reset error:",
+                error
+            );
+
+
+            showMessage(
+                "We couldn't send the password reset email. Please try again later.",
+                "error"
+            );
+
+        } finally {
+
+            resetPasswordButton.disabled = false;
+
+            resetPasswordButton.textContent = "Reset password";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // SIGN OUT
+    // ==========================================
+
+    async function signOut() {
+
+        const confirmed = window.confirm(
+            "Are you sure you want to sign out of Waylo?"
+        );
+
+
+        if (!confirmed) {
+            return;
+        }
+
+
+        signOutButton.disabled = true;
+
+        signOutButton.textContent = "Signing out...";
+
+
+        try {
+
+            const { error } =
+                await supabase.auth.signOut();
+
+
+            if (error) {
+                throw error;
+            }
+
+
+            window.location.replace("login.html");
+
+        } catch (error) {
+
+            console.error(
+                "Waylo sign out error:",
+                error
+            );
+
+
+            showMessage(
+                "We couldn't sign you out. Please try again.",
+                "error"
+            );
+
+
+            signOutButton.disabled = false;
+
+            signOutButton.textContent = "Sign out";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+
+    resetPasswordButton.addEventListener(
+        "click",
+        resetPassword
+    );
+
+
+    signOutButton.addEventListener(
+        "click",
+        signOut
+    );
+
+
+    // ==========================================
+    // FOOTER YEAR
+    // ==========================================
+
+    document.getElementById("currentYear")
+        .textContent = new Date().getFullYear();
+
+
+    // ==========================================
+    // INITIALISE
+    // ==========================================
+
+    const authorised =
+        await checkPassengerAccess();
+
+
+    // ==========================================
+    // AUTH STATE CHANGES
+    // ==========================================
+
+    supabase.auth.onAuthStateChange(
+        (event, session) => {
+
+            if (event === "SIGNED_OUT" || !session) {
+
+                window.location.replace("login.html");
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+                      </html>
