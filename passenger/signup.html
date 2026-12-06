@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111613">
+
+    <meta
+        name="description"
+        content="Create your Waylo passenger account and start moving better."
+    >
+
+    <title>Create Account | Waylo</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+
+    <style>
+        /* =========================================
+           WAYLO PASSENGER SIGNUP
+           NIGHT ROUTE DESIGN
+        ========================================= */
+
+        :root {
+            --signup-bg: #111613;
+            --signup-panel: #19211d;
+            --signup-card: #202a24;
+            --signup-lime: #c9ec72;
+            --signup-text: #f7f8f3;
+            --signup-muted: #a4ada4;
+            --signup-border: rgba(255,255,255,0.10);
+        }
+
+        body {
+            background: var(--signup-bg);
+            color: var(--signup-text);
+            min-height: 100vh;
+        }
+
+        .signup-page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+        }
+
+        /* =========================================
+           LEFT BRAND PANEL
+        ========================================= */
+
+        .signup-sidebar {
+            position: relative;
+            overflow: hidden;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+
+            padding: 42px 48px;
+
+            background:
+                radial-gradient(
+                    circle at 75% 45%,
+                    rgba(201,236,114,0.09),
+                    transparent 35%
+                ),
+                #151d18;
+        }
+
+        .signup-sidebar::before,
+        .signup-sidebar::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(201,236,114,0.09);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .signup-sidebar::before {
+            width: 480px;
+            height: 480px;
+            right: -180px;
+            top: 20%;
+        }
+
+        .signup-sidebar::after {
+            width: 340px;
+            height: 340px;
+            right: -110px;
+            top: 30%;
+        }
+
+        .signup-brand,
+        .signup-sidebar-content,
+        .signup-footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        .signup-sidebar-content {
+            max-width: 440px;
+            margin: auto 0;
+        }
+
+        .sidebar-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+
+            color: var(--signup-lime);
+
+            font-size: 0.75rem;
+            font-weight: 750;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+
+            margin-bottom: 24px;
+        }
+
+        .sidebar-label::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: var(--signup-lime);
+            border-radius: 50%;
+        }
+
+        .signup-sidebar-content h1 {
+            font-size: clamp(2.8rem, 5vw, 4.5rem);
+            line-height: 1.04;
+            letter-spacing: -0.075em;
+            margin-bottom: 22px;
+        }
+
+        .signup-sidebar-content h1 span {
+            color: var(--signup-lime);
+        }
+
+        .signup-sidebar-content p {
+            max-width: 380px;
+            color: #a4ada4;
+            font-size: 0.98rem;
+            line-height: 1.85;
+        }
+
+        .signup-footer {
+            color: #849087;
+            font-size: 0.8rem;
+        }
+
+        /* =========================================
+           RIGHT CONTENT
+        ========================================= */
+
+        .signup-main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 45px 35px;
+
+            background: #111613;
+        }
+
+        .signup-container {
+            width: 100%;
+            max-width: 470px;
+        }
+
+        .mobile-brand {
+            display: none;
+            margin-bottom: 35px;
+        }
+
+        .signup-heading {
+            margin-bottom: 30px;
+        }
+
+        .signup-heading h2 {
+            font-size: 2.2rem;
+            letter-spacing: -0.06em;
+            margin-bottom: 10px;
+        }
+
+        .signup-heading p {
+            color: var(--signup-muted);
+            font-size: 0.92rem;
+        }
+
+        /* =========================================
+           FORM
+        ========================================= */
+
+        .signup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .signup-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .signup-field label {
+            color: #e6eae3;
+            font-size: 0.84rem;
+            font-weight: 650;
+        }
+
+        .signup-field input {
+            width: 100%;
+            height: 53px;
+
+            padding: 0 15px;
+
+            background: var(--signup-card);
+            border: 1px solid var(--signup-border);
+            border-radius: 12px;
+
+            color: var(--signup-text);
+            font-size: 0.9rem;
+
+            outline: none;
+            transition: 0.2s ease;
+        }
+
+        .signup-field input::placeholder {
+            color: #788279;
+        }
+
+        .signup-field input:focus {
+            border-color: var(--signup-lime);
+            box-shadow: 0 0 0 3px rgba(201,236,114,0.10);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 70px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+
+            border: none;
+            background: transparent;
+
+            color: var(--signup-lime);
+            font-size: 0.75rem;
+            font-weight: 750;
+
+            cursor: pointer;
+        }
+
+        .field-hint {
+            color: #89948a;
+            font-size: 0.75rem;
+        }
+
+        /* =========================================
+           TERMS
+        ========================================= */
+
+        .terms-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+
+            color: #a4ada4;
+            font-size: 0.8rem;
+            line-height: 1.7;
+        }
+
+        .terms-option input {
+            margin-top: 4px;
+            accent-color: var(--signup-lime);
+            flex-shrink: 0;
+        }
+
+        .terms-option a {
+            color: var(--signup-lime);
+            text-decoration: none;
+        }
+
+        .terms-option a:hover {
+            text-decoration: underline;
+        }
+
+        /* =========================================
+           SUBMIT
+        ========================================= */
+
+        .signup-submit {
+            width: 100%;
+            min-height: 55px;
+
+            border: none;
+            border-radius: 13px;
+
+            background: var(--signup-lime);
+            color: var(--signup-bg);
+
+            font-size: 0.95rem;
+            font-weight: 800;
+
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .signup-submit:hover {
+            background: #d8f494;
+            transform: translateY(-2px);
+        }
+
+        .signup-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* =========================================
+           FEEDBACK
+        ========================================= */
+
+        .form-message {
+            display: none;
+            padding: 13px 15px;
+            border-radius: 11px;
+            font-size: 0.83rem;
+            line-height: 1.6;
+        }
+
+        .form-message.error {
+            display: block;
+            color: #ffaaa3;
+            background: rgba(228,93,93,0.10);
+            border: 1px solid rgba(228,93,93,0.25);
+        }
+
+        .form-message.success {
+            display: block;
+            color: #c9ec72;
+            background: rgba(201,236,114,0.08);
+            border: 1px solid rgba(201,236,114,0.20);
+        }
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+
+        .login-prompt {
+            margin-top: 27px;
+            text-align: center;
+
+            color: var(--signup-muted);
+            font-size: 0.87rem;
+        }
+
+        .login-prompt a {
+            color: var(--signup-lime);
+            font-weight: 750;
+        }
+
+        .login-prompt a:hover {
+            text-decoration: underline;
+        }
+
+        .signup-bottom-note {
+            margin-top: 28px;
+            text-align: center;
+
+            color: #727d73;
+            font-size: 0.73rem;
+            line-height: 1.7;
+        }
+
+        /* =========================================
+           RESPONSIVE
+        ========================================= */
+
+        @media (max-width: 900px) {
+
+            .signup-page {
+                grid-template-columns: 1fr;
+            }
+
+            .signup-sidebar {
+                display: none;
+            }
+
+            .signup-main {
+                min-height: 100vh;
+                padding: 35px 24px;
+            }
+
+            .mobile-brand {
+                display: inline-flex;
+            }
+
+            .signup-container {
+                max-width: 480px;
+            }
+        }
+
+        @media (max-width: 520px) {
+
+            .signup-main {
+                padding: 28px 19px;
+            }
+
+            .signup-heading h2 {
+                font-size: 1.9rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <main class="signup-page">
+
+        <!-- =====================================
+             BRAND SIDEBAR
+        ====================================== -->
+
+        <aside class="signup-sidebar">
+
+            <a
+                href="../index.html"
+                class="brand brand-light signup-brand"
+                aria-label="Waylo homepage"
+            >
+                <span class="brand-icon">W</span>
+                <span>waylo</span>
+            </a>
+
+
+            <div class="signup-sidebar-content">
+
+                <div class="sidebar-label">
+                    A BETTER WAY TO MOVE
+                </div>
+
+                <h1>
+                    Every journey
+                    has a
+                    <span>beginning.</span>
+                </h1>
+
+                <p>
+                    Create your Waylo account and enjoy
+                    a more connected, convenient and
+                    confident way to travel.
+                </p>
+
+            </div>
+
+
+            <div class="signup-footer">
+                © <span id="currentYear"></span> Waylo.
+                Your next move starts here.
+            </div>
+
+        </aside>
+
+
+        <!-- =====================================
+             SIGNUP CONTENT
+        ====================================== -->
+
+        <section class="signup-main">
+
+            <div class="signup-container">
+
+                <!-- MOBILE BRAND -->
+
+                <a
+                    href="../index.html"
+                    class="brand brand-light mobile-brand"
+                >
+                    <span class="brand-icon">W</span>
+                    <span>waylo</span>
+                </a>
+
+
+                <!-- HEADING -->
+
+                <div class="signup-heading">
+
+                    <h2>Create your account.</h2>
+
+                    <p>
+                        Join Waylo and get ready for your next journey.
+                    </p>
+
+                </div>
+
+
+                <!-- FEEDBACK -->
+
+                <div
+                    id="formMessage"
+                    class="form-message"
+                    role="alert"
+                    aria-live="polite"
+                ></div>
+
+
+                <!-- SIGNUP FORM -->
+
+                <form
+                    class="signup-form"
+                    id="signupForm"
+                    novalidate
+                >
+
+                    <!-- NAME -->
+
+                    <div class="form-row">
+
+                        <div class="signup-field">
+
+                            <label for="firstName">
+                                First name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="firstName"
+                                name="firstName"
+                                placeholder="First name"
+                                autocomplete="given-name"
+                                maxlength="60"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="signup-field">
+
+                            <label for="lastName">
+                                Last name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="lastName"
+                                name="lastName"
+                                placeholder="Last name"
+                                autocomplete="family-name"
+                                maxlength="60"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- EMAIL -->
+
+                    <div class="signup-field">
+
+                        <label for="email">
+                            Email address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            maxlength="254"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- PHONE -->
+
+                    <div class="signup-field">
+
+                        <label for="phone">
+                            Phone number
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="08012345678"
+                            autocomplete="tel"
+                            maxlength="20"
+                            required
+                        >
+
+                        <span class="field-hint">
+                            Use your Nigerian mobile number.
+                        </span>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+
+                    <div class="signup-field">
+
+                        <label for="password">
+                            Create password
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                maxlength="128"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="togglePassword"
+                                aria-controls="password"
+                                aria-pressed="false"
+                            >
+                                SHOW
+                            </button>
+
+                        </div>
+
+                        <span class="field-hint">
+                            Use at least 8 characters.
+                        </span>
+
+                    </div>
+
+
+                    <!-- CONFIRM PASSWORD -->
+
+                    <div class="signup-field">
+
+                        <label for="confirmPassword">
+                            Confirm password
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Enter your password again"
+                                autocomplete="new-password"
+                                maxlength="128"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="toggleConfirmPassword"
+                                aria-controls="confirmPassword"
+                                aria-pressed="false"
+                            >
+                                SHOW
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TERMS -->
+
+                    <label class="terms-option">
+
+                        <input
+                            type="checkbox"
+                            id="acceptTerms"
+                            required
+                        >
+
+                        <span>
+                            I agree to Waylo's
+                            <a href="../terms.html">
+                                Terms of Service
+                            </a>
+                            and
+                            <a href="../privacy.html">
+                                Privacy Policy
+                            </a>.
+                        </span>
+
+                    </label>
+
+
+                    <!-- SUBMIT -->
+
+                    <button
+                        type="submit"
+                        class="signup-submit"
+                        id="signupButton"
+                    >
+                        Create my account
+                    </button>
+
+                </form>
+
+
+                <!-- LOGIN LINK -->
+
+                <div class="login-prompt">
+
+                    Already have an account?
+
+                    <a href="login.html">
+                        Sign in
+                    </a>
+
+                </div>
+
+
+                <div class="signup-bottom-note">
+
+                    Your information is used to create
+                    and manage your Waylo account.
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         SIGNUP JAVASCRIPT
+    ====================================== -->
+
+    <script type="module">
+
+        import {
+            supabase
+        } from "../js/supabase.js";
+
+        import {
+            isValidEmail,
+            isValidNigerianPhone,
+            normalizeNigerianPhone,
+            validatePassword
+        } from "../js/utilities.js";
+
+
+        /* =====================================
+           ELEMENTS
+        ====================================== */
+
+        const signupForm =
+            document.getElementById("signupForm");
+
+        const firstNameInput =
+            document.getElementById("firstName");
+
+        const lastNameInput =
+            document.getElementById("lastName");
+
+        const emailInput =
+            document.getElementById("email");
+
+        const phoneInput =
+            document.getElementById("phone");
+
+        const passwordInput =
+            document.getElementById("password");
+
+        const confirmPasswordInput =
+            document.getElementById("confirmPassword");
+
+        const acceptTerms =
+            document.getElementById("acceptTerms");
+
+        const signupButton =
+            document.getElementById("signupButton");
+
+        const formMessage =
+            document.getElementById("formMessage");
+
+
+        /* =====================================
+           MESSAGE HELPERS
+        ====================================== */
+
+        function showMessage(message, type = "error") {
+
+            formMessage.textContent = message;
+
+            formMessage.className =
+                `form-message ${type}`;
+
+        }
+
+
+        function clearMessage() {
+
+            formMessage.textContent = "";
+
+            formMessage.className = "form-message";
+
+        }
+
+
+        function setLoading(loading) {
+
+            signupButton.disabled = loading;
+
+            signupButton.textContent = loading
+                ? "Creating your account..."
+                : "Create my account";
+
+        }
+
+
+        /* =====================================
+           PASSWORD VISIBILITY
+        ====================================== */
+
+        function setupPasswordToggle(
+            buttonId,
+            inputId
+        ) {
+
+            const button =
+                document.getElementById(buttonId);
+
+            const input =
+                document.getElementById(inputId);
+
+            button.addEventListener("click", () => {
+
+                const show =
+                    input.type === "password";
+
+                input.type = show
+                    ? "text"
+                    : "password";
+
+                button.textContent = show
+                    ? "HIDE"
+                    : "SHOW";
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(show)
+                );
+
+            });
+
+        }
+
+
+        setupPasswordToggle(
+            "togglePassword",
+            "password"
+        );
+
+        setupPasswordToggle(
+            "toggleConfirmPassword",
+            "confirmPassword"
+        );
+
+
+        /* =====================================
+           REGISTRATION
+        ====================================== */
+
+        signupForm.addEventListener(
+            "submit",
+            async (event) => {
+
+                event.preventDefault();
+
+                clearMessage();
+
+
+                const firstName =
+                    firstNameInput.value.trim();
+
+                const lastName =
+                    lastNameInput.value.trim();
+
+                const email =
+                    emailInput.value.trim().toLowerCase();
+
+                const rawPhone =
+                    phoneInput.value.trim();
+
+                const password =
+                    passwordInput.value;
+
+                const confirmPassword =
+                    confirmPasswordInput.value;
+
+
+                /* NAME VALIDATION */
+
+                if (
+                    firstName.length < 2 ||
+                    lastName.length < 2
+                ) {
+
+                    showMessage(
+                        "Enter your first and last name."
+                    );
+
+                    return;
+
+                }
+
+
+                if (
+                    firstName.length > 60 ||
+                    lastName.length > 60
+                ) {
+
+                    showMessage(
+                        "Your name is too long."
+                    );
+
+                    return;
+
+                }
+
+
+                /* EMAIL VALIDATION */
+
+                if (!isValidEmail(email)) {
+
+                    showMessage(
+                        "Enter a valid email address."
+                    );
+
+                    emailInput.focus();
+
+                    return;
+
+                }
+
+
+                /* PHONE VALIDATION */
+
+                if (!isValidNigerianPhone(rawPhone)) {
+
+                    showMessage(
+                        "Enter a valid Nigerian mobile number."
+                    );
+
+                    phoneInput.focus();
+
+                    return;
+
+                }
+
+
+                /* PASSWORD VALIDATION */
+
+                const passwordCheck =
+                    validatePassword(password);
+
+                if (!passwordCheck.valid) {
+
+                    showMessage(
+                        passwordCheck.message
+                    );
+
+                    passwordInput.focus();
+
+                    return;
+
+                }
+
+
+                if (password !== confirmPassword) {
+
+                    showMessage(
+                        "Your passwords do not match."
+                    );
+
+                    confirmPasswordInput.focus();
+
+                    return;
+
+                }
+
+
+                /* TERMS VALIDATION */
+
+                if (!acceptTerms.checked) {
+
+                    showMessage(
+                        "Please accept the Terms of Service and Privacy Policy."
+                    );
+
+                    return;
+
+                }
+
+
+                let normalizedPhone;
+
+                try {
+
+                    normalizedPhone =
+                        normalizeNigerianPhone(rawPhone);
+
+                } catch {
+
+                    showMessage(
+                        "Enter a valid phone number."
+                    );
+
+                    return;
+
+                }
+
+
+                setLoading(true);
+
+
+                try {
+
+                    /* CREATE SUPABASE ACCOUNT */
+
+                    const { data, error } =
+                        await supabase.auth.signUp({
+
+                            email,
+
+                            password,
+
+                            options: {
+
+                                data: {
+
+                                    first_name: firstName,
+
+                                    last_name: lastName,
+
+                                    full_name:
+                                        `${firstName} ${lastName}`,
+
+                                    phone: normalizedPhone
+
+                                },
+
+                                emailRedirectTo:
+                                    `${window.location.origin}/passenger/login.html`
+
+                            }
+
+                        });
+
+
+                    if (error) {
+                        throw error;
+                    }
+
+
+                    if (!data.user) {
+
+                        throw new Error(
+                            "Account creation could not be completed."
+                        );
+
+                    }
+
+
+                    /*
+                     * IMPORTANT:
+                     * Do not assign account roles from
+                     * browser-submitted metadata.
+                     *
+                     * Passenger roles will be assigned
+                     * and protected through our backend.
+                     */
+
+
+                    showMessage(
+                        data.session
+                            ? "Your account has been created. Redirecting..."
+                            : "Account created! Check your email for the verification link.",
+                        "success"
+                    );
+
+
+                    signupForm.reset();
+
+
+                    if (data.session) {
+
+                        window.location.replace(
+                            "index.html"
+                        );
+
+                    } else {
+
+                        signupButton.textContent =
+                            "Account created";
+
+                        signupButton.disabled = true;
+
+                    }
+
+
+                } catch (error) {
+
+                    console.error(
+                        "[Waylo] Registration error:",
+                        error
+                    );
+
+                    const message =
+                        error?.code === "user_already_exists"
+                            ? "An account with this email may already exist. Try signing in."
+                            : error?.code === "over_email_send_rate_limit"
+                                ? "Too many verification emails have been requested. Please try again later."
+                                : "We couldn't create your account. Check your details and try again.";
+
+                    showMessage(message);
+
+                    setLoading(false);
+
+                }
+
+            }
+        );
+
+
+        /* =====================================
+           FOOTER YEAR
+        ====================================== */
+
+        document.getElementById(
+            "currentYear"
+        ).textContent = new Date().getFullYear();
+
+
+    </script>
+
+</body>
+
+</html>
