@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111613">
+
+    <title>My Activity — Waylo</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+
+    <style>
+        :root {
+            --bg: #111613;
+            --panel: #19211c;
+            --card: #202a24;
+            --lime: #c9ec72;
+            --text: #f1f3ed;
+            --muted: #9aa59c;
+            --border: rgba(255,255,255,.08);
+            --green: #8fe0a1;
+            --red: #ff8585;
+            --yellow: #f3d47b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .activity-shell {
+            width: min(100% - 36px, 1050px);
+            margin: auto;
+            padding: 26px 0 110px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 42px;
+        }
+
+        .brand {
+            color: var(--text);
+            font-size: 26px;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--lime);
+        }
+
+        .top-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .top-link:hover {
+            color: var(--lime);
+        }
+
+        .heading {
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            letter-spacing: -1.5px;
+            margin: 0 0 9px;
+        }
+
+        .heading p {
+            color: var(--muted);
+            line-height: 1.6;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* SUMMARY */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 32px;
+        }
+
+        .summary-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 21px;
+            border-radius: 15px;
+        }
+
+        .summary-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card strong {
+            font-size: 28px;
+            letter-spacing: -1px;
+        }
+
+        .summary-card:first-child strong {
+            color: var(--lime);
+        }
+
+        /* FILTERS */
+
+        .activity-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .activity-toolbar h2 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .filter-button {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 30px;
+            padding: 10px 15px;
+            white-space: nowrap;
+            font-size: 12px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .filter-button.active {
+            background: var(--lime);
+            border-color: var(--lime);
+            color: #111613;
+            font-weight: 700;
+        }
+
+        /* RIDE LIST */
+
+        .ride-list {
+            display: grid;
+            gap: 13px;
+        }
+
+        .ride-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            transition: border-color .2s;
+        }
+
+        .ride-card:hover {
+            border-color: rgba(201,236,114,.35);
+        }
+
+        .ride-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .ride-date {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .ride-status {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 11px;
+            border-radius: 30px;
+            text-transform: capitalize;
+            background: var(--card);
+            color: var(--muted);
+        }
+
+        .status-completed {
+            background: rgba(143,224,161,.1);
+            color: var(--green);
+        }
+
+        .status-cancelled {
+            background: rgba(255,133,133,.1);
+            color: var(--red);
+        }
+
+        .status-active {
+            background: rgba(201,236,114,.1);
+            color: var(--lime);
+        }
+
+        .status-pending {
+            background: rgba(243,212,123,.1);
+            color: var(--yellow);
+        }
+
+        .route {
+            display: grid;
+            grid-template-columns: 18px 1fr;
+            gap: 12px;
+        }
+
+        .route-markers {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 5px;
+        }
+
+        .marker {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--lime);
+        }
+
+        .marker.destination {
+            background: transparent;
+            border: 2px solid var(--lime);
+            border-radius: 2px;
+        }
+
+        .route-line {
+            width: 1px;
+            height: 35px;
+            background: rgba(201,236,114,.35);
+        }
+
+        .route-details {
+            display: grid;
+            gap: 18px;
+        }
+
+        .route-point small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+        }
+
+        .route-point strong {
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .ride-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border-top: 1px solid var(--border);
+            margin-top: 21px;
+            padding-top: 17px;
+        }
+
+        .ride-information {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 17px;
+        }
+
+        .ride-information span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .ride-information strong {
+            color: var(--text);
+        }
+
+        .ride-fare {
+            text-align: right;
+        }
+
+        .ride-fare small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .ride-fare strong {
+            color: var(--lime);
+            font-size: 17px;
+        }
+
+        /* EMPTY AND ERROR STATES */
+
+        .empty-state,
+        .loading-state,
+        .error-state {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 55px 22px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: var(--card);
+            display: grid;
+            place-items: center;
+            margin: 0 auto 18px;
+            font-size: 23px;
+        }
+
+        .empty-state h3,
+        .loading-state h3,
+        .error-state h3 {
+            font-size: 18px;
+            margin: 0 0 9px;
+        }
+
+        .empty-state p,
+        .loading-state p,
+        .error-state p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0 auto 20px;
+            max-width: 340px;
+        }
+
+        .primary-button {
+            display: inline-block;
+            text-decoration: none;
+            background: var(--lime);
+            color: #111613;
+            padding: 13px 19px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .retry-button {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* MOBILE NAVIGATION */
+
+        .mobile-navigation {
+            display: none;
+        }
+
+        @media(max-width: 700px) {
+
+            .activity-shell {
+                width: min(100% - 28px, 1050px);
+                padding-top: 20px;
+            }
+
+            .summary-grid {
+                gap: 9px;
+            }
+
+            .summary-card {
+                padding: 15px 11px;
+            }
+
+            .summary-card span {
+                font-size: 10px;
+            }
+
+            .summary-card strong {
+                font-size: 23px;
+            }
+
+            .activity-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .filters {
+                width: 100%;
+            }
+
+            .ride-card {
+                padding: 17px;
+            }
+
+            .ride-bottom {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .ride-fare {
+                text-align: left;
+            }
+
+            .mobile-navigation {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                display: flex;
+                justify-content: space-around;
+                padding: 13px 8px calc(13px + env(safe-area-inset-bottom));
+                background: rgba(17,22,19,.97);
+                border-top: 1px solid var(--border);
+                backdrop-filter: blur(15px);
+                z-index: 100;
+            }
+
+            .mobile-navigation a {
+                color: var(--muted);
+                text-decoration: none;
+                font-size: 11px;
+                text-align: center;
+            }
+
+            .mobile-navigation a.active {
+                color: var(--lime);
+            }
+
+        }
+
+        @media(max-width: 360px) {
+
+            .summary-card strong {
+                font-size: 19px;
+            }
+
+            .ride-top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="activity-shell">
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <a href="../index.html" class="brand">
+            waylo<span>.</span>
+        </a>
+
+        <a href="index.html" class="top-link">
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+    <!-- PAGE INTRODUCTION -->
+
+    <section class="heading">
+
+        <h1>Your journeys.</h1>
+
+        <p>
+            Every trip, every destination, all in one place.
+        </p>
+
+    </section>
+
+
+    <!-- SUMMARY -->
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+            <span>Completed journeys</span>
+            <strong id="completedCount">—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Upcoming journeys</span>
+            <strong id="upcomingCount">—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Cancelled journeys</span>
+            <strong id="cancelledCount">—</strong>
+        </div>
+
+    </section>
+
+
+    <!-- ACTIVITY -->
+
+    <section>
+
+        <div class="activity-toolbar">
+
+            <h2>Journey history</h2>
+
+            <div class="filters">
+
+                <button class="filter-button active"
+                    data-filter="all">
+                    All
+                </button>
+
+                <button class="filter-button"
+                    data-filter="upcoming">
+                    Upcoming
+                </button>
+
+                <button class="filter-button"
+                    data-filter="completed">
+                    Completed
+                </button>
+
+                <button class="filter-button"
+                    data-filter="cancelled">
+                    Cancelled
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div id="loadingState" class="loading-state">
+
+            <div class="empty-icon">◷</div>
+
+            <h3>Loading your journeys</h3>
+
+            <p>
+                We're retrieving your journey history.
+            </p>
+
+        </div>
+
+
+        <div id="errorState" class="error-state hidden">
+
+            <div class="empty-icon">!</div>
+
+            <h3>Couldn't load your activity</h3>
+
+            <p id="errorMessage">
+                Something went wrong while retrieving your journeys.
+            </p>
+
+            <button class="retry-button" id="retryButton">
+                Try again
+            </button>
+
+        </div>
+
+
+        <div id="emptyState" class="empty-state hidden">
+
+            <div class="empty-icon">⌁</div>
+
+            <h3 id="emptyTitle">No journeys yet</h3>
+
+            <p id="emptyDescription">
+                Your journey history will appear here once you start travelling with Waylo.
+            </p>
+
+            <a href="index.html" class="primary-button">
+                Plan a journey
+            </a>
+
+        </div>
+
+
+        <div id="rideList" class="ride-list hidden"></div>
+
+    </section>
+
+</div>
+
+
+<!-- MOBILE NAVIGATION -->
+
+<nav class="mobile-navigation">
+
+    <a href="index.html">
+        <div>⌂</div>
+        Home
+    </a>
+
+    <a href="activity.html" class="active">
+        <div>◷</div>
+        Activity
+    </a>
+
+    <a href="safety.html">
+        <div>◇</div>
+        Safety
+    </a>
+
+    <a href="profile.html">
+        <div>◎</div>
+        Profile
+    </a>
+
+</nav>
+
+
+<script type="module">
+
+    import { supabase } from "../js/supabase.js";
+
+
+    // ==========================================
+    // ELEMENTS
+    // ==========================================
+
+    const loadingState = document.getElementById("loadingState");
+    const errorState = document.getElementById("errorState");
+    const emptyState = document.getElementById("emptyState");
+    const rideList = document.getElementById("rideList");
+
+    const errorMessage = document.getElementById("errorMessage");
+
+    const completedCount = document.getElementById("completedCount");
+    const upcomingCount = document.getElementById("upcomingCount");
+    const cancelledCount = document.getElementById("cancelledCount");
+
+
+    // ==========================================
+    // STATE
+    // ==========================================
+
+    let currentUser = null;
+    let allRides = [];
+    let activeFilter = "all";
+
+
+    // ==========================================
+    // STATUS GROUPS
+    // ==========================================
+
+    const COMPLETED_STATUSES = [
+        "completed"
+    ];
+
+    const CANCELLED_STATUSES = [
+        "cancelled"
+    ];
+
+    const UPCOMING_STATUSES = [
+        "pending",
+        "requested",
+        "accepted",
+        "driver_assigned",
+        "driver_arriving",
+        "arriving",
+        "in_progress",
+        "ongoing"
+    ];
+
+
+    function normalizeStatus(status) {
+        return String(status || "").toLowerCase().trim();
+    }
+
+
+    function getRideGroup(ride) {
+
+        const status = normalizeStatus(ride.status);
+
+        if (COMPLETED_STATUSES.includes(status)) {
+            return "completed";
+        }
+
+        if (CANCELLED_STATUSES.includes(status)) {
+            return "cancelled";
+        }
+
+        if (UPCOMING_STATUSES.includes(status)) {
+            return "upcoming";
+        }
+
+        return "other";
+
+    }
+
+
+    // ==========================================
+    // DISPLAY HELPERS
+    // ==========================================
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+
+    }
+
+
+    function formatDate(value) {
+
+        if (!value) return "Date unavailable";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Date unavailable";
+        }
+
+        return date.toLocaleString("en-NG", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+        });
+
+    }
+
+
+    function formatMoney(amount, currency = "NGN") {
+
+        if (amount === null || amount === undefined) {
+            return "Not available";
+        }
+
+        const value = Number(amount);
+
+        if (!Number.isFinite(value)) {
+            return "Not available";
+        }
+
+        // Database fare amounts are stored in kobo.
+
+        return new Intl.NumberFormat("en-NG", {
+            style: "currency",
+            currency: currency || "NGN",
+            maximumFractionDigits: 0
+        }).format(value / 100);
+
+    }
+
+
+    function formatStatus(status) {
+
+        return String(status || "Unknown")
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, letter => letter.toUpperCase());
+
+    }
+
+
+    function getStatusClass(ride) {
+
+        const group = getRideGroup(ride);
+
+        if (group === "completed") return "status-completed";
+        if (group === "cancelled") return "status-cancelled";
+        if (group === "upcoming") return "status-active";
+
+        return "status-pending";
+
+    }
+
+
+    // ==========================================
+    // VISIBILITY
+    // ==========================================
+
+    function hideAllStates() {
+
+        loadingState.classList.add("hidden");
+        errorState.classList.add("hidden");
+        emptyState.classList.add("hidden");
+        rideList.classList.add("hidden");
+
+    }
+
+
+    // ==========================================
+    // LOAD PASSENGER RIDES
+    // ==========================================
+
+    async function loadActivity() {
+
+        hideAllStates();
+
+        loadingState.classList.remove("hidden");
+
+        try {
+
+            const {
+                data: { session },
+                error: sessionError
+            } = await supabase.auth.getSession();
+
+            if (sessionError) {
+                throw sessionError;
+            }
+
+            if (!session) {
+
+                window.location.replace("login.html");
+
+                return;
+
+            }
+
+            currentUser = session.user;
+
+
+            // Confirm passenger account using the profiles table.
+
+            const {
+                data: profile,
+                error: profileError
+            } = await supabase
+                .from("profiles")
+                .select("id, role, is_active")
+                .eq("id", currentUser.id)
+                .single();
+
+            if (profileError) {
+                throw profileError;
+            }
+
+            if (!profile || profile.role !== "passenger") {
+
+                throw new Error(
+                    "This page is only available to passenger accounts."
+                );
+
+            }
+
+            if (profile.is_active === false) {
+
+                throw new Error(
+                    "Your account is currently inactive."
+                );
+
+            }
+
+
+            // Retrieve only the authenticated passenger's rides.
+            // Row Level Security must independently enforce access.
+
+            const {
+                data: rides,
+                error: ridesError
+            } = await supabase
+                .from("rides")
+                .select(`
+                    id,
+                    passenger_id,
+                    ride_category,
+                    status,
+                    pickup_address,
+                    destination_address,
+                    estimated_fare_kobo,
+                    final_fare_kobo,
+                    currency,
+                    payment_method,
+                    created_at
+                `)
+                .eq("passenger_id", currentUser.id)
+                .order("created_at", {
+                    ascending: false
+                });
+
+            if (ridesError) {
+                throw ridesError;
+            }
+
+            allRides = rides || [];
+
+            updateSummary();
+
+            renderRides();
+
+        } catch (error) {
+
+            console.error("Activity loading error:", error);
+
+            hideAllStates();
+
+            errorMessage.textContent =
+                "We couldn't retrieve your journeys. Please try again.";
+
+            errorState.classList.remove("hidden");
+
+        }
+
+    }
+
+
+    // ==========================================
+    // SUMMARY COUNTS
+    // ==========================================
+
+    function updateSummary() {
+
+        let completed = 0;
+        let upcoming = 0;
+        let cancelled = 0;
+
+        allRides.forEach(ride => {
+
+            const group = getRideGroup(ride);
+
+            if (group === "completed") completed++;
+            if (group === "upcoming") upcoming++;
+            if (group === "cancelled") cancelled++;
+
+        });
+
+        completedCount.textContent = completed;
+        upcomingCount.textContent = upcoming;
+        cancelledCount.textContent = cancelled;
+
+    }
+
+
+    // ==========================================
+    // RENDER ONE RIDE
+    // ==========================================
+
+    function createRideCard(ride) {
+
+        const status = normalizeStatus(ride.status);
+        const group = getRideGroup(ride);
+
+        const fare =
+            ride.final_fare_kobo ??
+            ride.estimated_fare_kobo;
+
+        const fareLabel =
+            ride.final_fare_kobo !== null &&
+            ride.final_fare_kobo !== undefined
+                ? "Final fare"
+                : "Estimated fare";
+
+        const currency = ride.currency || "NGN";
+
+        return `
+
+            <article class="ride-card">
+
+                <div class="ride-top">
+
+                    <span class="ride-date">
+                        ${escapeHTML(formatDate(ride.created_at))}
+                    </span>
+
+                    <span class="ride-status ${getStatusClass(ride)}">
+                        ${escapeHTML(formatStatus(ride.status))}
+                    </span>
+
+                </div>
+
+
+                <div class="route">
+
+                    <div class="route-markers">
+
+                        <span class="marker"></span>
+
+                        <span class="route-line"></span>
+
+                        <span class="marker destination"></span>
+
+                    </div>
+
+
+                    <div class="route-details">
+
+                        <div class="route-point">
+
+                            <small>Pickup location</small>
+
+                            <strong>
+                                ${escapeHTML(ride.pickup_address || "Location unavailable")}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="route-point">
+
+                            <small>Destination</small>
+
+                            <strong>
+                                ${escapeHTML(ride.destination_address || "Location unavailable")}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="ride-bottom">
+
+                    <div class="ride-information">
+
+                        <span>
+                            Category:
+                            <strong>
+                                ${escapeHTML(ride.ride_category || "Not specified")}
+                            </strong>
+                        </span>
+
+                        <span>
+                            Payment:
+                            <strong>
+                                ${escapeHTML(ride.payment_method || "Not specified")}
+                            </strong>
+                        </span>
+
+                    </div>
+
+
+                    <div class="ride-fare">
+
+                        <small>${fareLabel}</small>
+
+                        <strong>
+                            ${escapeHTML(formatMoney(fare, currency))}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        `;
+
+    }
+
+
+    // ==========================================
+    // FILTER AND RENDER
+    // ==========================================
+
+    function renderRides() {
+
+        hideAllStates();
+
+        let filteredRides = allRides;
+
+        if (activeFilter !== "all") {
+
+            filteredRides = allRides.filter(ride => {
+
+                return getRideGroup(ride) === activeFilter;
+
+            });
+
+        }
+
+
+        if (filteredRides.length === 0) {
+
+            const hasAnyRides = allRides.length > 0;
+
+            document.getElementById("emptyTitle").textContent =
+                hasAnyRides
+                    ? "Nothing in this category"
+                    : "No journeys yet";
+
+            document.getElementById("emptyDescription").textContent =
+                hasAnyRides
+                    ? "There are currently no journeys matching this filter."
+                    : "Your journey history will appear here once you start travelling with Waylo.";
+
+            emptyState.classList.remove("hidden");
+
+            return;
+
+        }
+
+
+        rideList.innerHTML = filteredRides
+            .map(createRideCard)
+            .join("");
+
+        rideList.classList.remove("hidden");
+
+    }
+
+
+    // ==========================================
+    // FILTER BUTTONS
+    // ==========================================
+
+    document.querySelectorAll(".filter-button")
+        .forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                document.querySelectorAll(".filter-button")
+                    .forEach(item => {
+                        item.classList.remove("active");
+                    });
+
+                button.classList.add("active");
+
+                activeFilter = button.dataset.filter;
+
+                renderRides();
+
+            });
+
+        });
+
+
+    // ==========================================
+    // RETRY
+    // ==========================================
+
+    document.getElementById("retryButton")
+        .addEventListener("click", loadActivity);
+
+
+    // ==========================================
+    // AUTHENTICATION STATE
+    // ==========================================
+
+    supabase.auth.onAuthStateChange((event) => {
+
+        if (event === "SIGNED_OUT") {
+
+            window.location.replace("login.html");
+
+        }
+
+    });
+
+
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
+
+    loadActivity();
+
+</script>
+
+</body>
+  </html>
