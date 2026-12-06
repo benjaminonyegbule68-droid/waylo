@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#111613">
+
+    <title>My Profile — Waylo</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+
+    <style>
+        :root {
+            --profile-bg: #111613;
+            --profile-panel: #19211c;
+            --profile-card: #202a24;
+            --profile-lime: #c9ec72;
+            --profile-text: #f1f3ed;
+            --profile-muted: #9aa59c;
+            --profile-border: rgba(255,255,255,.08);
+            --profile-danger: #ff7777;
+        }
+
+        body {
+            background: var(--profile-bg);
+            color: var(--profile-text);
+            min-height: 100vh;
+        }
+
+        .profile-shell {
+            width: min(100% - 40px, 1050px);
+            margin: 0 auto;
+            padding: 28px 0 100px;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 38px;
+        }
+
+        .brand {
+            color: var(--profile-text);
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--profile-lime);
+        }
+
+        .back-link {
+            color: var(--profile-muted);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: var(--profile-lime);
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            letter-spacing: -1.5px;
+            margin: 0 0 8px;
+        }
+
+        .page-heading p {
+            color: var(--profile-muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .profile-sidebar,
+        .profile-content {
+            background: var(--profile-panel);
+            border: 1px solid var(--profile-border);
+            border-radius: 18px;
+        }
+
+        .profile-sidebar {
+            padding: 25px;
+        }
+
+        .identity {
+            text-align: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--profile-border);
+        }
+
+        .avatar {
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: var(--profile-lime);
+            color: #111613;
+            display: grid;
+            place-items: center;
+            font-size: 29px;
+            font-weight: 800;
+            margin: 0 auto 15px;
+        }
+
+        .identity h2 {
+            font-size: 18px;
+            margin: 0 0 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .identity p {
+            color: var(--profile-muted);
+            font-size: 13px;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .account-label {
+            display: inline-block;
+            margin-top: 13px;
+            padding: 6px 11px;
+            background: rgba(201,236,114,.1);
+            color: var(--profile-lime);
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .side-navigation {
+            padding-top: 20px;
+            display: grid;
+            gap: 7px;
+        }
+
+        .side-navigation a {
+            text-decoration: none;
+            color: var(--profile-muted);
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .side-navigation a:hover,
+        .side-navigation a.active {
+            background: var(--profile-card);
+            color: var(--profile-lime);
+        }
+
+        .profile-content {
+            padding: 28px;
+        }
+
+        .section-heading {
+            margin-bottom: 25px;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+            margin: 0 0 7px;
+        }
+
+        .section-heading p {
+            color: var(--profile-muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 19px;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 9px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            background: var(--profile-card);
+            border: 1px solid var(--profile-border);
+            border-radius: 10px;
+            padding: 14px;
+            color: var(--profile-text);
+            font-size: 14px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--profile-lime);
+            box-shadow: 0 0 0 3px rgba(201,236,114,.08);
+        }
+
+        .form-group input:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
+        .field-note {
+            color: var(--profile-muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .button {
+            border: none;
+            border-radius: 9px;
+            padding: 13px 19px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .button-primary {
+            background: var(--profile-lime);
+            color: #111613;
+        }
+
+        .button-primary:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
+        .button-primary:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button-secondary {
+            background: var(--profile-card);
+            color: var(--profile-text);
+            border: 1px solid var(--profile-border);
+        }
+
+        .button-danger {
+            background: rgba(255,119,119,.1);
+            color: var(--profile-danger);
+            border: 1px solid rgba(255,119,119,.2);
+            width: 100%;
+            text-align: left;
+        }
+
+        .message {
+            display: none;
+            padding: 13px 15px;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .message.success {
+            display: block;
+            background: rgba(201,236,114,.1);
+            color: var(--profile-lime);
+            border: 1px solid rgba(201,236,114,.2);
+        }
+
+        .message.error {
+            display: block;
+            background: rgba(255,119,119,.1);
+            color: var(--profile-danger);
+            border: 1px solid rgba(255,119,119,.2);
+        }
+
+        .account-section {
+            border-top: 1px solid var(--profile-border);
+            margin-top: 30px;
+            padding-top: 25px;
+        }
+
+        .account-section h3 {
+            font-size: 16px;
+            margin: 0 0 8px;
+        }
+
+        .account-section p {
+            color: var(--profile-muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0 0 17px;
+        }
+
+        .account-actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .loading {
+            color: var(--profile-muted);
+            font-size: 14px;
+        }
+
+        .mobile-navigation {
+            display: none;
+        }
+
+        @media (max-width: 750px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-sidebar {
+                padding: 19px;
+            }
+
+            .identity {
+                display: flex;
+                align-items: center;
+                text-align: left;
+                gap: 15px;
+                padding-bottom: 18px;
+            }
+
+            .avatar {
+                width: 62px;
+                height: 62px;
+                min-width: 62px;
+                font-size: 22px;
+                margin: 0;
+            }
+
+            .side-navigation {
+                display: flex;
+                overflow-x: auto;
+                padding-top: 15px;
+            }
+
+            .side-navigation a {
+                white-space: nowrap;
+            }
+
+            .profile-content {
+                padding: 21px;
+            }
+
+            .profile-shell {
+                width: min(100% - 28px, 1050px);
+                padding-top: 20px;
+            }
+
+            .mobile-navigation {
+                position: fixed;
+                display: flex;
+                justify-content: space-around;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 13px 8px calc(13px + env(safe-area-inset-bottom));
+                background: rgba(17,22,19,.96);
+                border-top: 1px solid var(--profile-border);
+                backdrop-filter: blur(15px);
+                z-index: 100;
+            }
+
+            .mobile-navigation a {
+                color: var(--profile-muted);
+                text-decoration: none;
+                font-size: 11px;
+                text-align: center;
+            }
+
+            .mobile-navigation a.active {
+                color: var(--profile-lime);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="profile-shell">
+
+    <header class="profile-header">
+        <a href="../index.html" class="brand">
+            waylo<span>.</span>
+        </a>
+
+        <a href="index.html" class="back-link">
+            ← Back to dashboard
+        </a>
+    </header>
+
+    <div class="page-heading">
+        <h1>My profile</h1>
+        <p>Manage your personal information and account settings.</p>
+    </div>
+
+    <div class="profile-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="profile-sidebar">
+
+            <div class="identity">
+
+                <div class="avatar" id="profileAvatar">
+                    W
+                </div>
+
+                <div>
+                    <h2 id="sidebarName">Loading profile...</h2>
+                    <p id="sidebarEmail">Loading email...</p>
+                    <span class="account-label">PASSENGER ACCOUNT</span>
+                </div>
+
+            </div>
+
+            <nav class="side-navigation">
+
+                <a href="index.html">⌂ Dashboard</a>
+
+                <a href="activity.html">◷ My activity</a>
+
+                <a href="safety.html">◇ Safety</a>
+
+                <a href="profile.html" class="active">◎ My profile</a>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="profile-content">
+
+            <div class="section-heading">
+
+                <h2>Personal information</h2>
+
+                <p>
+                    Keep your account information accurate so Waylo
+                    can serve you better.
+                </p>
+
+            </div>
+
+            <div id="messageBox" class="message"></div>
+
+            <p id="loadingMessage" class="loading">
+                Loading your account information...
+            </p>
+
+            <form id="profileForm" hidden>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="firstName">
+                            First name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="firstName"
+                            maxlength="60"
+                            autocomplete="given-name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="lastName">
+                            Last name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="lastName"
+                            maxlength="60"
+                            autocomplete="family-name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label for="email">
+                            Email address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            disabled
+                        >
+
+                        <span class="field-note">
+                            Your email is managed by your authentication account.
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label for="phone">
+                            Phone number
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            maxlength="20"
+                            autocomplete="tel"
+                            placeholder="+234..."
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button
+                        type="button"
+                        class="button button-secondary"
+                        id="resetButton"
+                    >
+                        Discard changes
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="button button-primary"
+                        id="saveButton"
+                    >
+                        Save changes
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- ACCOUNT MANAGEMENT -->
+
+            <section class="account-section">
+
+                <h3>Account management</h3>
+
+                <p>
+                    Manage your access to Waylo and protect your account.
+                </p>
+
+                <div class="account-actions">
+
+                    <button
+                        type="button"
+                        class="button button-secondary"
+                        id="passwordButton"
+                    >
+                        Change password
+                    </button>
+
+                    <button
+                        type="button"
+                        class="button button-danger"
+                        id="signOutButton"
+                    >
+                        Sign out of Waylo
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- ACCOUNT INFORMATION -->
+
+            <section class="account-section">
+
+                <h3>Account information</h3>
+
+                <p>
+                    <strong>Account type:</strong> Passenger
+                    <br><br>
+
+                    <strong>Account created:</strong>
+                    <span id="createdDate">Loading...</span>
+                    <br><br>
+
+                    <strong>Account status:</strong>
+                    <span id="accountStatus">Loading...</span>
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<!-- MOBILE NAVIGATION -->
+
+<nav class="mobile-navigation">
+
+    <a href="index.html">
+        <div>⌂</div>
+        Home
+    </a>
+
+    <a href="activity.html">
+        <div>◷</div>
+        Activity
+    </a>
+
+    <a href="safety.html">
+        <div>◇</div>
+        Safety
+    </a>
+
+    <a href="profile.html" class="active">
+        <div>◎</div>
+        Profile
+    </a>
+
+</nav>
+
+
+<script type="module">
+
+    import { supabase } from "../js/supabase.js";
+
+    const profileForm = document.getElementById("profileForm");
+    const messageBox = document.getElementById("messageBox");
+    const loadingMessage = document.getElementById("loadingMessage");
+
+    const firstNameInput = document.getElementById("firstName");
+    const lastNameInput = document.getElementById("lastName");
+    const emailInput = document.getElementById("email");
+    const phoneInput = document.getElementById("phone");
+
+    const saveButton = document.getElementById("saveButton");
+    const resetButton = document.getElementById("resetButton");
+
+    let currentUser = null;
+    let originalProfile = null;
+
+
+    // ==========================================
+    // MESSAGE HANDLER
+    // ==========================================
+
+    function showMessage(message, type = "success") {
+
+        messageBox.textContent = message;
+
+        messageBox.className = "message " + type;
+
+        messageBox.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
+    }
+
+
+    // ==========================================
+    // PROFILE INITIALS
+    // ==========================================
+
+    function getInitials(firstName, lastName) {
+
+        const first = firstName?.trim().charAt(0) || "";
+        const last = lastName?.trim().charAt(0) || "";
+
+        return (first + last).toUpperCase() || "W";
+
+    }
+
+
+    // ==========================================
+    // DISPLAY PROFILE
+    // ==========================================
+
+    function displayProfile(profile) {
+
+        firstNameInput.value = profile.first_name || "";
+        lastNameInput.value = profile.last_name || "";
+        phoneInput.value = profile.phone || "";
+
+        emailInput.value = currentUser.email || "";
+
+        const fullName = [
+            profile.first_name,
+            profile.last_name
+        ].filter(Boolean).join(" ") || "Waylo Passenger";
+
+        document.getElementById("sidebarName").textContent = fullName;
+
+        document.getElementById("sidebarEmail").textContent =
+            currentUser.email || "No email available";
+
+        document.getElementById("profileAvatar").textContent =
+            getInitials(profile.first_name, profile.last_name);
+
+        document.getElementById("accountStatus").textContent =
+            profile.is_active === false ? "Inactive" : "Active";
+
+        document.getElementById("createdDate").textContent =
+            profile.created_at
+                ? new Date(profile.created_at).toLocaleDateString(
+                    "en-NG",
+                    {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    }
+                )
+                : "Not available";
+
+    }
+
+
+    // ==========================================
+    // LOAD PROFILE
+    // ==========================================
+
+    async function loadProfile() {
+
+        try {
+
+            const {
+                data: { session },
+                error: sessionError
+            } = await supabase.auth.getSession();
+
+            if (sessionError) {
+                throw sessionError;
+            }
+
+            if (!session) {
+
+                window.location.replace("login.html");
+
+                return;
+
+            }
+
+            currentUser = session.user;
+
+            const {
+                data: profile,
+                error: profileError
+            } = await supabase
+                .from("profiles")
+                .select(
+                    "id, first_name, last_name, phone, role, is_active, created_at"
+                )
+                .eq("id", currentUser.id)
+                .single();
+
+            if (profileError) {
+                throw profileError;
+            }
+
+            if (!profile) {
+                throw new Error("Your profile could not be found.");
+            }
+
+            if (profile.role !== "passenger") {
+
+                showMessage(
+                    "This account is not registered as a passenger account.",
+                    "error"
+                );
+
+                loadingMessage.textContent =
+                    "Passenger profile access is unavailable.";
+
+                return;
+
+            }
+
+            if (profile.is_active === false) {
+
+                showMessage(
+                    "Your account is currently inactive. Please contact Waylo support.",
+                    "error"
+                );
+
+                loadingMessage.textContent =
+                    "Your account is inactive.";
+
+                return;
+
+            }
+
+            originalProfile = {
+                first_name: profile.first_name || "",
+                last_name: profile.last_name || "",
+                phone: profile.phone || ""
+            };
+
+            displayProfile(profile);
+
+            loadingMessage.hidden = true;
+            profileForm.hidden = false;
+
+        } catch (error) {
+
+            console.error("Profile loading error:", error);
+
+            loadingMessage.textContent =
+                "We couldn't load your profile. Please try signing in again.";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // VALIDATE PHONE
+    // ==========================================
+
+    function isValidPhone(phone) {
+
+        const cleaned = phone.replace(/[\s()-]/g, "");
+
+        return /^\+?[0-9]{10,15}$/.test(cleaned);
+
+    }
+
+
+    // ==========================================
+    // SAVE PROFILE
+    // ==========================================
+
+    profileForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        if (!currentUser) return;
+
+        const firstName = firstNameInput.value.trim();
+        const lastName = lastNameInput.value.trim();
+        const phone = phoneInput.value.trim();
+
+        if (!firstName || !lastName) {
+
+            showMessage(
+                "Please enter your first and last name.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (!isValidPhone(phone)) {
+
+            showMessage(
+                "Please enter a valid phone number, including your country code where necessary.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        try {
+
+            const { data, error } = await supabase
+                .from("profiles")
+                .update({
+                    first_name: firstName,
+                    last_name: lastName,
+                    phone: phone
+                })
+                .eq("id", currentUser.id)
+                .select(
+                    "id, first_name, last_name, phone, role, is_active, created_at"
+                )
+                .single();
+
+            if (error) {
+                throw error;
+            }
+
+            originalProfile = {
+                first_name: data.first_name || "",
+                last_name: data.last_name || "",
+                phone: data.phone || ""
+            };
+
+            displayProfile(data);
+
+            showMessage(
+                "Your profile has been updated successfully."
+            );
+
+        } catch (error) {
+
+            console.error("Profile update error:", error);
+
+            showMessage(
+                "We couldn't save your changes. Please check your connection and account permissions.",
+                "error"
+            );
+
+        } finally {
+
+            saveButton.disabled = false;
+            saveButton.textContent = "Save changes";
+
+        }
+
+    });
+
+
+    // ==========================================
+    // DISCARD CHANGES
+    // ==========================================
+
+    resetButton.addEventListener("click", () => {
+
+        if (!originalProfile) return;
+
+        firstNameInput.value = originalProfile.first_name;
+        lastNameInput.value = originalProfile.last_name;
+        phoneInput.value = originalProfile.phone;
+
+        messageBox.className = "message";
+
+    });
+
+
+    // ==========================================
+    // CHANGE PASSWORD
+    // ==========================================
+
+    document.getElementById("passwordButton")
+        .addEventListener("click", async () => {
+
+            if (!currentUser?.email) return;
+
+            const confirmed = window.confirm(
+                "Waylo will send a password reset link to your registered email address. Continue?"
+            );
+
+            if (!confirmed) return;
+
+            try {
+
+                const { error } = await supabase.auth
+                    .resetPasswordForEmail(currentUser.email, {
+                        redirectTo:
+                            window.location.origin +
+                            "/passenger/reset-password.html"
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                showMessage(
+                    "Password reset instructions have been sent to your email."
+                );
+
+            } catch (error) {
+
+                console.error("Password reset error:", error);
+
+                showMessage(
+                    "We couldn't send the password reset email. Please try again later.",
+                    "error"
+                );
+
+            }
+
+        });
+
+
+    // ==========================================
+    // SIGN OUT
+    // ==========================================
+
+    document.getElementById("signOutButton")
+        .addEventListener("click", async () => {
+
+            const confirmed = window.confirm(
+                "Are you sure you want to sign out of Waylo?"
+            );
+
+            if (!confirmed) return;
+
+            const button = document.getElementById("signOutButton");
+
+            button.disabled = true;
+            button.textContent = "Signing out...";
+
+            try {
+
+                const { error } = await supabase.auth.signOut();
+
+                if (error) {
+                    throw error;
+                }
+
+                window.location.replace("login.html");
+
+            } catch (error) {
+
+                console.error("Sign out error:", error);
+
+                showMessage(
+                    "We couldn't sign you out. Please try again.",
+                    "error"
+                );
+
+                button.disabled = false;
+                button.textContent = "Sign out of Waylo";
+
+            }
+
+        });
+
+
+    // ==========================================
+    // AUTHENTICATION STATE
+    // ==========================================
+
+    supabase.auth.onAuthStateChange((event, session) => {
+
+        if (event === "SIGNED_OUT" || !session) {
+
+            window.location.replace("login.html");
+
+        }
+
+    });
+
+
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
+
+    loadProfile();
+
+</script>
+
+</body>
+  </html>
