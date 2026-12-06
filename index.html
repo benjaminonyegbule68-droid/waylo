@@ -11,35 +11,22 @@
 <meta name="theme-color" content="#111613">
 
 <style>
-/* =====================================================
-   WAYLO — NIGHT ROUTE
-   Public Homepage
-===================================================== */
-
 :root {
     --ink: #111613;
     --ink-soft: #19211d;
     --ink-card: #202a24;
-
     --paper: #f3f2ec;
     --paper-light: #fbfaf6;
-
     --white: #ffffff;
     --text-dark: #17201a;
     --text-light: #f4f5ef;
-
     --muted: #a6afa7;
     --muted-dark: #707970;
-
     --lime: #c9ec72;
     --lime-dark: #a9ce54;
-
     --line-dark: rgba(255,255,255,.12);
     --line-light: rgba(23,32,26,.12);
-
     --radius-lg: 26px;
-    --radius-md: 17px;
-
     --max-width: 1240px;
 }
 
@@ -63,13 +50,11 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-button,
-input {
+button, input {
     font: inherit;
 }
 
-button,
-a {
+button, a {
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -82,8 +67,7 @@ button {
     cursor: pointer;
 }
 
-img,
-svg {
+img, svg {
     display: block;
     max-width: 100%;
 }
@@ -119,18 +103,13 @@ svg {
     border: 0;
     border-radius: 999px;
     padding: 0 23px;
-
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-
     font-size: 13px;
     font-weight: 750;
-
-    transition: transform .2s ease,
-                background .2s ease,
-                border-color .2s ease;
+    transition: transform .2s ease, background .2s ease;
 }
 
 .btn:hover {
@@ -171,9 +150,7 @@ svg {
     display: none !important;
 }
 
-/* =====================================================
-   NAVIGATION
-===================================================== */
+/* NAVIGATION */
 
 .header {
     background: var(--paper);
@@ -184,7 +161,6 @@ svg {
 
 .navbar {
     min-height: 78px;
-
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -194,7 +170,6 @@ svg {
     display: flex;
     align-items: center;
     gap: 11px;
-
     font-size: 25px;
     font-weight: 850;
     letter-spacing: -1.5px;
@@ -203,13 +178,10 @@ svg {
 .brand-icon {
     width: 36px;
     height: 36px;
-
     background: var(--ink);
     color: var(--lime);
-
     display: grid;
     place-items: center;
-
     border-radius: 11px;
     font-size: 20px;
     font-weight: 900;
@@ -217,7 +189,7 @@ svg {
 
 .nav-links {
     display: flex;
-    gap: 27px;
+    gap: 25px;
     align-items: center;
 }
 
@@ -245,63 +217,43 @@ svg {
 
 .mobile-menu-btn {
     display: none;
-
     width: 44px;
     height: 44px;
-
     border: 1px solid var(--line-light);
     background: transparent;
     border-radius: 12px;
-
     font-size: 21px;
     color: var(--ink);
 }
 
-/* =====================================================
-   HERO
-===================================================== */
+/* HERO */
 
 .hero {
     background: var(--ink);
     color: var(--text-light);
-
     position: relative;
     overflow: hidden;
-
     padding: 90px 0 100px;
-
     border-radius: 0 0 34px 34px;
 }
 
 .hero::before {
     content: "";
-
     position: absolute;
-
     width: 650px;
     height: 650px;
-
     border-radius: 50%;
-
     right: -250px;
     top: -350px;
-
-    background: radial-gradient(
-        circle,
-        rgba(201,236,114,.09),
-        transparent 70%
-    );
-
+    background: radial-gradient(circle, rgba(201,236,114,.09), transparent 70%);
     pointer-events: none;
 }
 
 .hero-grid {
     position: relative;
     z-index: 1;
-
     display: grid;
     grid-template-columns: 1fr 1.05fr;
-
     gap: 60px;
     align-items: center;
 }
@@ -312,17 +264,13 @@ svg {
 
 .hero-eyebrow {
     color: var(--lime);
-
     font-size: 11px;
     font-weight: 850;
-
     letter-spacing: 2px;
     text-transform: uppercase;
-
     display: flex;
     align-items: center;
     gap: 12px;
-
     margin-bottom: 25px;
 }
 
@@ -336,10 +284,8 @@ svg {
 .hero h1 {
     font-size: clamp(43px, 6vw, 76px);
     line-height: .99;
-
     letter-spacing: -4px;
     font-weight: 790;
-
     margin-bottom: 25px;
 }
 
@@ -349,11 +295,9 @@ svg {
 
 .hero-description {
     max-width: 440px;
-
     color: #b5beb6;
     font-size: 16px;
     line-height: 1.8;
-
     margin-bottom: 33px;
 }
 
@@ -363,13 +307,25 @@ svg {
     gap: 13px;
 }
 
+.hero-secondary-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 23px;
+    color: var(--lime);
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.hero-secondary-link:hover {
+    text-decoration: underline;
+}
+
 .hero-notes {
     display: flex;
     flex-wrap: wrap;
     gap: 25px;
-
     margin-top: 50px;
-
     color: #aab4ab;
     font-size: 11px;
     font-weight: 650;
@@ -386,52 +342,35 @@ svg {
     font-size: 15px;
 }
 
-/* =====================================================
-   ILLUSTRATIVE MAP
-===================================================== */
+/* ILLUSTRATIVE MAP */
 
 .map-stage {
     position: relative;
-
     min-height: 490px;
-
     background: #1b2420;
-
     border: 1px solid rgba(255,255,255,.1);
-
     border-radius: 30px;
     overflow: hidden;
-
     box-shadow: 0 30px 90px rgba(0,0,0,.22);
 }
 
 .map-grid {
     position: absolute;
     inset: 0;
-
     opacity: .45;
-
     background-image:
         linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-
     background-size: 42px 42px;
 }
 
 .map-glow {
     position: absolute;
-
     width: 340px;
     height: 340px;
-
     right: 0;
     bottom: 0;
-
-    background: radial-gradient(
-        circle,
-        rgba(201,236,114,.08),
-        transparent 70%
-    );
+    background: radial-gradient(circle, rgba(201,236,114,.08), transparent 70%);
 }
 
 .map-road {
@@ -446,22 +385,17 @@ svg {
     top: 25px;
     left: 25px;
     right: 25px;
-
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     z-index: 3;
 }
 
 .map-tag {
     padding: 9px 13px;
-
     border-radius: 999px;
     background: rgba(255,255,255,.08);
-
     border: 1px solid rgba(255,255,255,.1);
-
     color: white;
     font-size: 10px;
     font-weight: 750;
@@ -476,26 +410,19 @@ svg {
     position: absolute;
     right: 25px;
     top: 76px;
-
     font-size: 9px;
     color: #a7b1a8;
-    letter-spacing: .3px;
 }
 
 .route-card {
     position: absolute;
-
     left: 25px;
     bottom: 25px;
     right: 25px;
-
     background: var(--paper-light);
     color: var(--text-dark);
-
     padding: 22px;
-
     border-radius: 19px;
-
     box-shadow: 0 18px 55px rgba(0,0,0,.25);
 }
 
@@ -503,7 +430,6 @@ svg {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     margin-bottom: 20px;
 }
 
@@ -517,11 +443,8 @@ svg {
 .route-badge {
     background: #edf3df;
     color: #526c2b;
-
     border-radius: 999px;
-
     padding: 6px 10px;
-
     font-size: 10px;
     font-weight: 750;
 }
@@ -529,7 +452,6 @@ svg {
 .route-locations {
     display: grid;
     grid-template-columns: 17px 1fr;
-
     gap: 13px;
 }
 
@@ -542,7 +464,6 @@ svg {
 .route-point {
     width: 11px;
     height: 11px;
-
     border-radius: 50%;
     background: var(--lime-dark);
 }
@@ -562,7 +483,6 @@ svg {
     display: flex;
     flex-direction: column;
     gap: 3px;
-
     margin-top: -4px;
 }
 
@@ -577,28 +497,20 @@ svg {
 
 .route-car {
     position: absolute;
-
     width: 45px;
     height: 45px;
-
     display: grid;
     place-items: center;
-
     background: var(--lime);
     border: 5px solid rgba(201,236,114,.2);
-
     border-radius: 50%;
-
     left: 57%;
     top: 42%;
-
     z-index: 2;
     box-shadow: 0 0 35px rgba(201,236,114,.2);
 }
 
-/* =====================================================
-   RIDE PLANNER
-===================================================== */
+/* RIDE PLANNER */
 
 .planner-section {
     padding: 115px 0;
@@ -607,7 +519,6 @@ svg {
 .planner-layout {
     display: grid;
     grid-template-columns: .8fr 1.2fr;
-
     gap: 75px;
     align-items: center;
 }
@@ -616,46 +527,36 @@ svg {
     margin: 18px 0 22px;
 }
 
-.planner-intro .section-label {
+.planner-intro .section-label,
+.safety-intro .section-label {
     color: #73834b;
 }
 
 .planner-form {
     background: white;
-
     border: 1px solid var(--line-light);
     border-radius: var(--radius-lg);
-
     padding: 30px;
-
     box-shadow: 0 22px 70px rgba(20,30,22,.06);
 }
 
 .planner-tabs {
     display: flex;
     gap: 8px;
-
     padding: 5px;
-
     background: #f0f0e9;
     border-radius: 12px;
-
     margin-bottom: 25px;
 }
 
 .planner-tab {
     flex: 1;
-
     border: 0;
     background: transparent;
-
     border-radius: 9px;
-
     min-height: 42px;
-
     font-size: 12px;
     font-weight: 750;
-
     color: #68736a;
 }
 
@@ -665,34 +566,25 @@ svg {
 }
 
 .location-field {
-    position: relative;
     margin-bottom: 13px;
 }
 
 .location-field label {
     display: block;
-
     font-size: 11px;
     font-weight: 800;
-
     margin-bottom: 8px;
 }
 
 .location-field input {
     width: 100%;
     min-height: 54px;
-
     border: 1px solid #dfe3dc;
     background: #fbfbf8;
-
     border-radius: 12px;
-
     padding: 0 15px;
-
     color: var(--ink);
     font-size: 14px;
-
-    transition: border-color .2s ease;
 }
 
 .location-field input:focus {
@@ -705,7 +597,6 @@ svg {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-
     margin-bottom: 12px;
 }
 
@@ -717,16 +608,12 @@ svg {
 .schedule-fields input {
     width: 100%;
     display: block;
-
     margin-top: 8px;
-
     min-height: 50px;
     padding: 0 10px;
-
     border-radius: 10px;
     border: 1px solid #dfe3dc;
     background: #fbfbf8;
-
     font-size: 13px;
 }
 
@@ -738,7 +625,6 @@ svg {
 .planner-note {
     font-size: 10px;
     line-height: 1.7;
-
     color: #858e85;
     margin-top: 16px;
     text-align: center;
@@ -752,9 +638,7 @@ svg {
     text-align: center;
 }
 
-/* =====================================================
-   JOURNEY TYPES
-===================================================== */
+/* JOURNEY TYPES */
 
 .journeys-section {
     background: var(--paper-light);
@@ -766,7 +650,6 @@ svg {
     justify-content: space-between;
     align-items: end;
     gap: 30px;
-
     margin-bottom: 50px;
 }
 
@@ -778,16 +661,11 @@ svg {
 
 .journey-card {
     padding: 30px;
-
     min-height: 250px;
-
     background: white;
-
     border: 1px solid var(--line-light);
     border-radius: 21px;
-
-    transition: transform .25s ease,
-                box-shadow .25s ease;
+    transition: transform .25s ease, box-shadow .25s ease;
 }
 
 .journey-card:hover {
@@ -798,15 +676,11 @@ svg {
 .journey-icon {
     width: 47px;
     height: 47px;
-
     display: grid;
     place-items: center;
-
     background: #f0f3e8;
     color: #536d2b;
-
     border-radius: 14px;
-
     margin-bottom: 28px;
 }
 
@@ -817,8 +691,6 @@ svg {
 
 .journey-card h3 {
     font-size: 18px;
-    letter-spacing: -.5px;
-
     margin-bottom: 10px;
 }
 
@@ -828,14 +700,11 @@ svg {
     line-height: 1.8;
 }
 
-/* =====================================================
-   HOW IT WORKS
-===================================================== */
+/* HOW IT WORKS */
 
 .process-section {
     background: var(--ink);
     color: var(--white);
-
     padding: 115px 0;
 }
 
@@ -855,19 +724,15 @@ svg {
 .process-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-
     gap: 20px;
     margin-top: 60px;
 }
 
 .process-card {
     padding: 28px;
-
     border: 1px solid var(--line-dark);
     background: rgba(255,255,255,.035);
-
     border-radius: 20px;
-
     min-height: 210px;
 }
 
@@ -875,7 +740,6 @@ svg {
     font-size: 12px;
     font-weight: 800;
     color: var(--lime);
-
     margin-bottom: 35px;
 }
 
@@ -890,9 +754,7 @@ svg {
     line-height: 1.8;
 }
 
-/* =====================================================
-   SAFETY INTRO
-===================================================== */
+/* SAFETY */
 
 .safety-section {
     padding: 115px 0;
@@ -901,17 +763,12 @@ svg {
 .safety-layout {
     display: grid;
     grid-template-columns: .9fr 1.1fr;
-
     gap: 80px;
     align-items: start;
 }
 
 .safety-intro .section-title {
     margin: 18px 0 20px;
-}
-
-.safety-intro .section-label {
-    color: #73834b;
 }
 
 .safety-list {
@@ -922,28 +779,21 @@ svg {
 .safety-item {
     display: grid;
     grid-template-columns: 48px 1fr;
-
     gap: 17px;
     padding: 21px;
-
     border: 1px solid var(--line-light);
     background: var(--paper-light);
-
     border-radius: 16px;
 }
 
 .safety-number {
     width: 43px;
     height: 43px;
-
     display: grid;
     place-items: center;
-
     background: var(--ink);
     color: var(--lime);
-
     border-radius: 13px;
-
     font-size: 13px;
     font-weight: 800;
 }
@@ -961,55 +811,36 @@ svg {
 
 .planned-label {
     display: inline-block;
-
     margin-top: 8px;
-
     padding: 4px 8px;
-
     border-radius: 999px;
     background: #edf2e2;
-
     color: #526c2b;
-
     font-size: 9px;
     font-weight: 850;
     letter-spacing: .7px;
     text-transform: uppercase;
 }
 
-/* =====================================================
-   NEW: SAFETY TRACE
-===================================================== */
+/* SAFETY TRACE */
 
 .trace-section {
     background: var(--ink);
     color: var(--white);
-
     padding: 115px 0;
-
     position: relative;
     overflow: hidden;
 }
 
 .trace-section::before {
     content: "";
-
     position: absolute;
-
     width: 600px;
     height: 600px;
-
     right: -250px;
     top: -200px;
-
     border-radius: 50%;
-
-    background: radial-gradient(
-        circle,
-        rgba(201,236,114,.09),
-        transparent 70%
-    );
-
+    background: radial-gradient(circle, rgba(201,236,114,.09), transparent 70%);
     pointer-events: none;
 }
 
@@ -1043,17 +874,12 @@ svg {
     align-items: center;
 }
 
-/* Trace visual */
-
 .trace-visual {
     background: #1b2420;
     border: 1px solid var(--line-dark);
-
     border-radius: 25px;
     padding: 25px;
-
     min-height: 470px;
-
     position: relative;
     overflow: hidden;
 }
@@ -1062,7 +888,7 @@ svg {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
+    gap: 10px;
     margin-bottom: 25px;
 }
 
@@ -1076,19 +902,15 @@ svg {
 .trace-status {
     background: rgba(201,236,114,.1);
     border: 1px solid rgba(201,236,114,.2);
-
     color: var(--lime);
-
     border-radius: 999px;
     padding: 6px 10px;
-
     font-size: 9px;
     font-weight: 800;
 }
 
 .trace-timeline {
     display: grid;
-    gap: 0;
     position: relative;
 }
 
@@ -1096,33 +918,26 @@ svg {
     display: grid;
     grid-template-columns: 27px 1fr;
     gap: 14px;
-
     position: relative;
     padding-bottom: 27px;
 }
 
 .trace-event:not(:last-child)::after {
     content: "";
-
     position: absolute;
-
     width: 2px;
     top: 18px;
     bottom: -2px;
     left: 8px;
-
     background: rgba(201,236,114,.3);
 }
 
 .trace-dot {
     width: 18px;
     height: 18px;
-
     border-radius: 50%;
     border: 4px solid var(--lime);
-
     background: var(--ink);
-
     position: relative;
     z-index: 1;
 }
@@ -1131,28 +946,19 @@ svg {
     border-color: white;
 }
 
-.trace-event-content {
-    padding-top: 0;
-}
-
 .trace-event-content small {
     display: block;
-
     color: var(--lime);
-
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 1px;
-
     margin-bottom: 5px;
 }
 
 .trace-event-content strong {
     display: block;
-
     color: white;
     font-size: 13px;
-
     margin-bottom: 4px;
 }
 
@@ -1164,13 +970,10 @@ svg {
 
 .trace-driver-card {
     margin-top: 4px;
-
     background: rgba(255,255,255,.06);
     border: 1px solid var(--line-dark);
-
     border-radius: 15px;
     padding: 17px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1186,15 +989,11 @@ svg {
 .trace-avatar {
     width: 38px;
     height: 38px;
-
     display: grid;
     place-items: center;
-
     border-radius: 50%;
-
     background: var(--lime);
     color: var(--ink);
-
     font-weight: 850;
     font-size: 13px;
 }
@@ -1217,8 +1016,6 @@ svg {
     font-weight: 800;
 }
 
-/* Trace explanation */
-
 .trace-details {
     display: grid;
     gap: 25px;
@@ -1233,14 +1030,10 @@ svg {
 .trace-feature-icon {
     width: 43px;
     height: 43px;
-
     border: 1px solid rgba(201,236,114,.25);
     background: rgba(201,236,114,.08);
-
     color: var(--lime);
-
     border-radius: 13px;
-
     display: grid;
     place-items: center;
 }
@@ -1263,20 +1056,16 @@ svg {
 
 .trace-privacy {
     margin-top: 10px;
-
     border: 1px solid rgba(201,236,114,.25);
     background: rgba(201,236,114,.055);
-
     border-radius: 17px;
     padding: 20px;
 }
 
 .trace-privacy strong {
     display: block;
-
     color: var(--lime);
     font-size: 12px;
-
     margin-bottom: 8px;
 }
 
@@ -1288,18 +1077,14 @@ svg {
 
 .trace-disclaimer {
     margin-top: 35px;
-
     border-top: 1px solid var(--line-dark);
     padding-top: 20px;
-
     color: #89968c;
     font-size: 10px;
     line-height: 1.8;
 }
 
-/* =====================================================
-   DRIVER SECTION
-===================================================== */
+/* DRIVER SECTION */
 
 .driver-section {
     padding: 0 0 115px;
@@ -1308,22 +1093,17 @@ svg {
 .driver-panel {
     background: var(--lime);
     color: var(--ink);
-
     border-radius: 28px;
-
     padding: 65px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 40px;
 }
 
 .driver-panel h2 {
     font-size: clamp(30px, 4vw, 46px);
     line-height: 1.1;
-
     letter-spacing: -1.7px;
     margin: 13px 0 16px;
 }
@@ -1341,14 +1121,11 @@ svg {
     white-space: nowrap;
 }
 
-/* =====================================================
-   FOOTER
-===================================================== */
+/* FOOTER */
 
 .footer {
     background: var(--ink);
     color: white;
-
     padding: 75px 0 28px;
 }
 
@@ -1356,7 +1133,6 @@ svg {
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
-
     gap: 50px;
     padding-bottom: 55px;
 }
@@ -1390,16 +1166,13 @@ svg {
     font-size: 11px;
     color: var(--lime);
     letter-spacing: 1.2px;
-
     margin-bottom: 18px;
 }
 
 .footer-column a {
     display: block;
-
     color: #acb5ad;
     font-size: 12px;
-
     margin-bottom: 12px;
 }
 
@@ -1410,18 +1183,14 @@ svg {
 .footer-bottom {
     border-top: 1px solid var(--line-dark);
     padding-top: 24px;
-
     display: flex;
     justify-content: space-between;
     gap: 20px;
-
     color: #859188;
     font-size: 10px;
 }
 
-/* =====================================================
-   RESPONSIVE
-===================================================== */
+/* RESPONSIVE */
 
 @media (max-width: 1050px) {
     .nav-links {
@@ -1478,19 +1247,13 @@ svg {
 
     .nav-links {
         display: none;
-
         position: absolute;
-
         top: 70px;
         left: 0;
         right: 0;
-
         background: var(--paper);
-
         padding: 22px 24px 27px;
-
         border-bottom: 1px solid var(--line-light);
-
         flex-direction: column;
         align-items: stretch;
         gap: 19px;
@@ -1569,10 +1332,8 @@ svg {
 
     .driver-panel {
         padding: 35px 25px;
-
         align-items: start;
         flex-direction: column;
-
         border-radius: 21px;
     }
 
@@ -1635,10 +1396,6 @@ svg {
     }
 }
 
-/* =====================================================
-   REDUCED MOTION
-===================================================== */
-
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -1654,9 +1411,7 @@ svg {
 
 <body>
 
-<!-- ==================================================
-     NAVIGATION
-================================================== -->
+<!-- NAVIGATION -->
 
 <header class="header">
     <div class="container navbar">
@@ -1676,8 +1431,7 @@ svg {
 
         <div class="nav-actions">
             <a href="passenger/login.html" class="btn btn-dark">
-                Get started
-                <span aria-hidden="true">↗</span>
+                Get started ↗
             </a>
         </div>
 
@@ -1688,19 +1442,14 @@ svg {
             aria-label="Open navigation menu"
             aria-controls="primaryNav"
             aria-expanded="false"
-        >
-            ☰
-        </button>
+        >☰</button>
 
     </div>
 </header>
 
-
 <main>
 
-<!-- ==================================================
-     HERO
-================================================== -->
+<!-- HERO -->
 
 <section class="hero">
     <div class="container hero-grid">
@@ -1723,26 +1472,24 @@ svg {
             </p>
 
             <div class="hero-actions">
+
                 <a href="passenger/login.html" class="btn btn-primary">
-                    Start your journey
-                    <span aria-hidden="true">↗</span>
+                    Start your journey ↗
                 </a>
 
-                <a href="driver/signup.html" class="btn btn-outline">
-                    Become a driver
+                <a href="driver/login.html" class="btn btn-outline">
+                    Become a driver ↗
                 </a>
+
             </div>
 
-            <div class="hero-notes">
-                <span>
-                    <strong>01</strong>
-                    Passenger-first design
-                </span>
+            <a href="#safety-trace" class="hero-secondary-link">
+                Discover Safety Trace <span aria-hidden="true">↗</span>
+            </a>
 
-                <span>
-                    <strong>02</strong>
-                    Built for multiple locations
-                </span>
+            <div class="hero-notes">
+                <span><strong>01</strong> Passenger-first design</span>
+                <span><strong>02</strong> Built for multiple locations</span>
             </div>
 
         </div>
@@ -1759,69 +1506,51 @@ svg {
                     WAYLO <span>/ JOURNEY PREVIEW</span>
                 </div>
 
-                <div class="map-tag">
-                    MOBILITY
-                </div>
+                <div class="map-tag">MOBILITY</div>
             </div>
 
             <div class="map-disclaimer">
                 Illustrative route preview
             </div>
 
-            <svg
-                class="map-road"
-                viewBox="0 0 600 500"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-            >
-                <g
-                    fill="none"
-                    stroke="#64746a"
-                    stroke-width="15"
-                    opacity=".16"
-                >
+            <svg class="map-road" viewBox="0 0 600 500"
+                 preserveAspectRatio="xMidYMid slice"
+                 aria-hidden="true">
+
+                <g fill="none" stroke="#64746a"
+                   stroke-width="15" opacity=".16">
+
                     <path d="M-30 110 C100 140 140 30 260 80 S450 200 650 100"/>
                     <path d="M-30 300 C120 200 190 360 310 270 S500 180 650 330"/>
                     <path d="M100 -30 C150 110 250 150 220 290 S300 450 280 550"/>
                     <path d="M410 -30 C330 100 440 200 400 330 S450 450 550 540"/>
+
                 </g>
 
-                <g
-                    fill="none"
-                    stroke="#819087"
-                    stroke-width="2"
-                    opacity=".22"
-                >
+                <g fill="none" stroke="#819087"
+                   stroke-width="2" opacity=".22">
+
                     <path d="M-30 110 C100 140 140 30 260 80 S450 200 650 100"/>
                     <path d="M-30 300 C120 200 190 360 310 270 S500 180 650 330"/>
                     <path d="M100 -30 C150 110 250 150 220 290 S300 450 280 550"/>
                     <path d="M410 -30 C330 100 440 200 400 330 S450 450 550 540"/>
+
                 </g>
 
-                <path
-                    d="M95 335 C170 300 205 205 275 230 S380 275 455 145"
-                    fill="none"
-                    stroke="#c9ec72"
-                    stroke-width="4"
-                    stroke-linecap="round"
-                    stroke-dasharray="9 10"
-                />
+                <path d="M95 335 C170 300 205 205 275 230 S380 275 455 145"
+                      fill="none" stroke="#c9ec72" stroke-width="4"
+                      stroke-linecap="round" stroke-dasharray="9 10"/>
 
                 <circle cx="95" cy="335" r="9" fill="#c9ec72"/>
                 <circle cx="455" cy="145" r="9" fill="#f3f2ec"/>
+
             </svg>
 
             <div class="route-car" aria-hidden="true">
-                <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#111613"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
+                <svg width="22" height="22" viewBox="0 0 24 24"
+                     fill="none" stroke="#111613" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+
                     <path d="M5 17h14"/>
                     <path d="M5 17l1-6 3-4h6l3 4 1 6"/>
                     <path d="M3 17v2h2"/>
@@ -1829,6 +1558,7 @@ svg {
                     <path d="M7 11h10"/>
                     <circle cx="7.5" cy="17" r="1.5"/>
                     <circle cx="16.5" cy="17" r="1.5"/>
+
                 </svg>
             </div>
 
@@ -1836,10 +1566,7 @@ svg {
 
                 <div class="route-card-head">
                     <span>YOUR NEXT JOURNEY</span>
-
-                    <span class="route-badge">
-                        WAYLO PREVIEW
-                    </span>
+                    <span class="route-badge">WAYLO PREVIEW</span>
                 </div>
 
                 <div class="route-locations">
@@ -1851,6 +1578,7 @@ svg {
                     </div>
 
                     <div class="route-location-text">
+
                         <div>
                             <strong>Your pickup point</strong>
                             <small>Where your journey begins</small>
@@ -1862,19 +1590,18 @@ svg {
                             <strong>Your destination</strong>
                             <small>Where you're headed</small>
                         </div>
+
                     </div>
 
                 </div>
-            </div>
 
+            </div>
         </div>
+
     </div>
 </section>
 
-
-<!-- ==================================================
-     RIDE PLANNER
-================================================== -->
+<!-- RIDE PLANNER -->
 
 <section class="planner-section" id="ride-planner">
 
@@ -1882,9 +1609,7 @@ svg {
 
         <div class="planner-intro">
 
-            <div class="section-label">
-                START YOUR JOURNEY
-            </div>
+            <div class="section-label">START YOUR JOURNEY</div>
 
             <h2 class="section-title">
                 Every journey starts somewhere.
@@ -1902,21 +1627,17 @@ svg {
 
             <div class="planner-tabs">
 
-                <button
-                    type="button"
-                    class="planner-tab active"
-                    id="rideNowTab"
-                    aria-pressed="true"
-                >
+                <button type="button"
+                        class="planner-tab active"
+                        id="rideNowTab"
+                        aria-pressed="true">
                     Ride now
                 </button>
 
-                <button
-                    type="button"
-                    class="planner-tab"
-                    id="scheduleTab"
-                    aria-pressed="false"
-                >
+                <button type="button"
+                        class="planner-tab"
+                        id="scheduleTab"
+                        aria-pressed="false">
                     Plan ahead
                 </button>
 
@@ -1924,71 +1645,39 @@ svg {
 
             <div class="location-field">
                 <label for="pickup">PICKUP LOCATION</label>
-
-                <input
-                    id="pickup"
-                    name="pickup"
-                    type="text"
-                    placeholder="Enter your pickup location"
-                    minlength="2"
-                    maxlength="150"
-                    autocomplete="street-address"
-                    required
-                >
+                <input id="pickup" name="pickup" type="text"
+                       placeholder="Enter your pickup location"
+                       minlength="2" maxlength="150"
+                       autocomplete="street-address" required>
             </div>
 
             <div class="location-field">
                 <label for="destination">DESTINATION</label>
-
-                <input
-                    id="destination"
-                    name="destination"
-                    type="text"
-                    placeholder="Where would you like to go?"
-                    minlength="2"
-                    maxlength="150"
-                    required
-                >
+                <input id="destination" name="destination" type="text"
+                       placeholder="Where would you like to go?"
+                       minlength="2" maxlength="150" required>
             </div>
 
             <div class="schedule-fields" id="scheduleFields" hidden>
 
                 <label for="rideDate">
                     PICKUP DATE
-
-                    <input
-                        id="rideDate"
-                        type="date"
-                        disabled
-                    >
+                    <input id="rideDate" type="date" disabled>
                 </label>
 
                 <label for="rideTime">
                     PICKUP TIME
-
-                    <input
-                        id="rideTime"
-                        type="time"
-                        disabled
-                    >
+                    <input id="rideTime" type="time" disabled>
                 </label>
 
             </div>
 
-            <button
-                type="submit"
-                class="btn btn-primary planner-submit"
-            >
-                Continue
-                <span aria-hidden="true">↗</span>
+            <button type="submit" class="btn btn-primary planner-submit">
+                Continue ↗
             </button>
 
-            <div
-                class="form-status"
-                id="formStatus"
-                role="status"
-                aria-live="polite"
-            ></div>
+            <div class="form-status" id="formStatus"
+                 role="status" aria-live="polite"></div>
 
             <p class="planner-note">
                 Booking is a design preview at this stage.
@@ -2000,10 +1689,7 @@ svg {
     </div>
 </section>
 
-
-<!-- ==================================================
-     JOURNEY TYPES
-================================================== -->
+<!-- JOURNEY TYPES -->
 
 <section class="journeys-section">
 
@@ -2035,9 +1721,8 @@ svg {
 
                 <div class="journey-icon">
                     <svg viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-
+                         stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 17h14"/>
                         <path d="M5 17l1-6 3-4h6l3 4 1 6"/>
                         <circle cx="7.5" cy="17" r="1.5"/>
@@ -2058,9 +1743,8 @@ svg {
 
                 <div class="journey-icon">
                     <svg viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-
+                         stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 10l9-7 9 7"/>
                         <path d="M5 9v12h14V9"/>
                         <path d="M9 21v-7h6v7"/>
@@ -2080,9 +1764,8 @@ svg {
 
                 <div class="journey-icon">
                     <svg viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-
+                         stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="9"/>
                         <path d="M12 7v5l3 2"/>
                     </svg>
@@ -2101,18 +1784,13 @@ svg {
     </div>
 </section>
 
-
-<!-- ==================================================
-     HOW IT WORKS
-================================================== -->
+<!-- HOW IT WORKS -->
 
 <section class="process-section" id="how-it-works">
 
     <div class="container">
 
-        <div class="section-label">
-            THE WAYLO EXPERIENCE
-        </div>
+        <div class="section-label">THE WAYLO EXPERIENCE</div>
 
         <h2 class="section-title">
             Less uncertainty. More control.
@@ -2128,9 +1806,7 @@ svg {
 
             <article class="process-card">
                 <div class="process-number">01 / REQUEST</div>
-
                 <h3>Choose your destination</h3>
-
                 <p>
                     Enter your pickup point and destination,
                     then review the available journey options.
@@ -2139,9 +1815,7 @@ svg {
 
             <article class="process-card">
                 <div class="process-number">02 / CONNECT</div>
-
                 <h3>Connect with a driver</h3>
-
                 <p>
                     A matching system will connect passengers
                     with suitable available drivers.
@@ -2150,9 +1824,7 @@ svg {
 
             <article class="process-card">
                 <div class="process-number">03 / MOVE</div>
-
                 <h3>Follow your journey</h3>
-
                 <p>
                     The planned trip experience includes
                     verification, tracking and journey updates.
@@ -2163,10 +1835,7 @@ svg {
     </div>
 </section>
 
-
-<!-- ==================================================
-     SAFETY
-================================================== -->
+<!-- SAFETY -->
 
 <section class="safety-section" id="safety">
 
@@ -2174,9 +1843,7 @@ svg {
 
         <div class="safety-intro">
 
-            <div class="section-label">
-                SAFETY BY DESIGN
-            </div>
+            <div class="section-label">SAFETY BY DESIGN</div>
 
             <h2 class="section-title">
                 Your journey deserves more than a ride.
@@ -2189,75 +1856,60 @@ svg {
                 trip visibility in mind.
             </p>
 
+            <a href="#safety-trace" class="btn btn-dark"
+               style="margin-top:25px">
+                Explore Safety Trace ↗
+            </a>
+
         </div>
 
         <div class="safety-list">
 
             <article class="safety-item">
                 <div class="safety-number">01</div>
-
                 <div>
                     <h3>Driver and vehicle verification</h3>
-
                     <p>
                         The planned onboarding process includes
                         driver identity and vehicle-document checks.
                     </p>
-
-                    <span class="planned-label">
-                        Planned capability
-                    </span>
+                    <span class="planned-label">Planned capability</span>
                 </div>
             </article>
 
             <article class="safety-item">
                 <div class="safety-number">02</div>
-
                 <div>
                     <h3>Trip PIN verification</h3>
-
                     <p>
                         A one-time code will help confirm that
                         the passenger is meeting the correct driver.
                     </p>
-
-                    <span class="planned-label">
-                        Planned capability
-                    </span>
+                    <span class="planned-label">Planned capability</span>
                 </div>
             </article>
 
             <article class="safety-item">
                 <div class="safety-number">03</div>
-
                 <div>
                     <h3>Live trip sharing</h3>
-
                     <p>
                         Passengers will be able to share a
                         protected trip link with trusted people.
                     </p>
-
-                    <span class="planned-label">
-                        Planned capability
-                    </span>
+                    <span class="planned-label">Planned capability</span>
                 </div>
             </article>
 
             <article class="safety-item">
                 <div class="safety-number">04</div>
-
                 <div>
                     <h3>In-trip assistance</h3>
-
                     <p>
                         We're designing an incident-reporting
                         and emergency-assistance workflow for journeys.
                     </p>
-
-                    <span class="planned-label">
-                        Planned capability
-                    </span>
+                    <span class="planned-label">Planned capability</span>
                 </div>
             </article>
 
@@ -2265,10 +1917,7 @@ svg {
     </div>
 </section>
 
-
-<!-- ==================================================
-     NEW SAFETY TRACE SECTION
-================================================== -->
+<!-- SAFETY TRACE -->
 
 <section class="trace-section" id="safety-trace">
 
@@ -2295,8 +1944,6 @@ svg {
 
         <div class="trace-layout">
 
-            <!-- VISUAL JOURNEY TIMELINE -->
-
             <div class="trace-visual">
 
                 <div class="trace-visual-top">
@@ -2307,71 +1954,51 @@ svg {
                 <div class="trace-timeline">
 
                     <div class="trace-event">
-
                         <div class="trace-dot"></div>
-
                         <div class="trace-event-content">
                             <small>RECENT JOURNEY</small>
-
                             <strong>Journey started</strong>
-
                             <p>
                                 Pickup point and recorded journey
                                 start information.
                             </p>
                         </div>
-
                     </div>
 
                     <div class="trace-event">
-
                         <div class="trace-dot"></div>
-
                         <div class="trace-event-content">
                             <small>DRIVER INFORMATION</small>
-
                             <strong>Assigned driver and vehicle</strong>
-
                             <p>
                                 Driver profile, vehicle details
                                 and registration information.
                             </p>
                         </div>
-
                     </div>
 
                     <div class="trace-event">
-
                         <div class="trace-dot"></div>
-
                         <div class="trace-event-content">
                             <small>JOURNEY RECORD</small>
-
                             <strong>Recorded route information</strong>
-
                             <p>
                                 Available route and location records
                                 collected during the trip.
                             </p>
                         </div>
-
                     </div>
 
                     <div class="trace-event">
-
                         <div class="trace-dot end"></div>
-
                         <div class="trace-event-content">
                             <small>JOURNEY COMPLETED</small>
-
                             <strong>Destination reached</strong>
-
                             <p>
                                 Recorded arrival time and journey
                                 completion status.
                             </p>
                         </div>
-
                     </div>
 
                 </div>
@@ -2379,26 +2006,18 @@ svg {
                 <div class="trace-driver-card">
 
                     <div class="trace-driver-info">
-
                         <div class="trace-avatar">D</div>
-
                         <div>
                             <strong>Assigned driver</strong>
                             <small>Driver and vehicle details</small>
                         </div>
-
                     </div>
 
-                    <span class="trace-verified">
-                        ID RECORD
-                    </span>
+                    <span class="trace-verified">ID RECORD</span>
 
                 </div>
 
             </div>
-
-
-            <!-- SAFETY TRACE EXPLANATION -->
 
             <div class="trace-details">
 
@@ -2406,9 +2025,8 @@ svg {
 
                     <div class="trace-feature-icon">
                         <svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-
+                             stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="4" width="18" height="17" rx="2"/>
                             <path d="M16 2v4M8 2v4M3 10h18"/>
                             <path d="M8 15h3M8 18h7"/>
@@ -2417,7 +2035,6 @@ svg {
 
                     <div>
                         <h3>Recent journey history</h3>
-
                         <p>
                             Passengers could access a limited recent
                             journey record, designed around the
@@ -2430,14 +2047,12 @@ svg {
 
                 </article>
 
-
                 <article class="trace-feature">
 
                     <div class="trace-feature-icon">
                         <svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-
+                             stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                             <circle cx="9" cy="7" r="4"/>
                             <path d="M20 8v6M23 11h-6"/>
@@ -2446,7 +2061,6 @@ svg {
 
                     <div>
                         <h3>Share with someone you trust</h3>
-
                         <p>
                             A passenger could initiate a temporary
                             safety-sharing session and send a secure
@@ -2458,14 +2072,12 @@ svg {
 
                 </article>
 
-
                 <article class="trace-feature">
 
                     <div class="trace-feature-icon">
                         <svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-
+                             stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
                             <path d="M9 12l2 2 4-4"/>
                         </svg>
@@ -2473,7 +2085,6 @@ svg {
 
                     <div>
                         <h3>Temporary, controlled access</h3>
-
                         <p>
                             Shared links are intended to be
                             time-limited, revocable and restricted
@@ -2485,14 +2096,12 @@ svg {
 
                 </article>
 
-
                 <article class="trace-feature">
 
                     <div class="trace-feature-icon">
                         <svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-
+                             stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
                             <path d="M12 8v4"/>
                             <path d="M12 16h.01"/>
@@ -2501,7 +2110,6 @@ svg {
 
                     <div>
                         <h3>Last known location</h3>
-
                         <p>
                             If a passenger's connection is lost,
                             the system should show the last successfully
@@ -2512,7 +2120,6 @@ svg {
                     </div>
 
                 </article>
-
 
                 <div class="trace-privacy">
 
@@ -2545,10 +2152,7 @@ svg {
     </div>
 </section>
 
-
-<!-- ==================================================
-     DRIVER SECTION
-================================================== -->
+<!-- DRIVER SECTION -->
 
 <section class="driver-section" id="drive">
 
@@ -2575,21 +2179,18 @@ svg {
 
             </div>
 
-            <a href="driver/signup.html" class="btn">
-                Join as a driver
-                <span aria-hidden="true">↗</span>
+            <a href="driver/login.html" class="btn">
+                Join as a driver ↗
             </a>
 
         </div>
+
     </div>
 </section>
 
 </main>
 
-
-<!-- ==================================================
-     FOOTER
-================================================== -->
+<!-- FOOTER -->
 
 <footer class="footer">
 
@@ -2616,7 +2217,6 @@ svg {
 
                 <div class="footer-column">
                     <h4>EXPLORE</h4>
-
                     <a href="#ride-planner">Ride</a>
                     <a href="#how-it-works">How it works</a>
                     <a href="#safety">Safety</a>
@@ -2625,18 +2225,17 @@ svg {
 
                 <div class="footer-column">
                     <h4>PARTNER WITH US</h4>
-
-                    <a href="driver/signup.html">Drive with Waylo</a>
+                    <a href="driver/login.html">Drive with Waylo</a>
                 </div>
 
                 <div class="footer-column">
                     <h4>YOUR WAYLO</h4>
-
                     <a href="passenger/login.html">Passenger login</a>
                     <a href="passenger/signup.html">Create account</a>
                 </div>
 
             </div>
+
         </div>
 
         <div class="footer-bottom">
@@ -2646,25 +2245,16 @@ svg {
                 All rights reserved.
             </span>
 
-            <span>
-                Move on your terms.
-            </span>
+            <span>Move on your terms.</span>
 
         </div>
 
     </div>
 </footer>
 
-
-<!-- ==================================================
-     JAVASCRIPT
-================================================== -->
-
 <script>
 
-/* =====================================================
-   MOBILE NAVIGATION
-===================================================== */
+/* MOBILE NAVIGATION */
 
 const menuToggle = document.getElementById("menuToggle");
 const primaryNav = document.getElementById("primaryNav");
@@ -2683,7 +2273,6 @@ menuToggle.addEventListener("click", () => {
     menuToggle.textContent = isOpen ? "✕" : "☰";
 
 });
-
 
 primaryNav.querySelectorAll("a").forEach(link => {
 
@@ -2705,20 +2294,13 @@ primaryNav.querySelectorAll("a").forEach(link => {
 });
 
 
-/* =====================================================
-   CURRENT YEAR
-===================================================== */
+/* CURRENT YEAR */
 
 document.getElementById("currentYear").textContent =
     new Date().getFullYear();
 
 
-/* =====================================================
-   RIDE PLANNER PREVIEW
-
-   This does NOT create a real ride.
-   Supabase and the booking backend are not connected.
-===================================================== */
+/* RIDE PLANNER PREVIEW */
 
 const rideNowTab = document.getElementById("rideNowTab");
 const scheduleTab = document.getElementById("scheduleTab");
@@ -2768,14 +2350,12 @@ scheduleTab.addEventListener("click", () => {
 });
 
 
-/* Prevent selecting past dates */
+/* PREVENT PAST DATES */
 
 function getLocalDateString(date) {
 
     const year = date.getFullYear();
-
     const month = String(date.getMonth() + 1).padStart(2, "0");
-
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
@@ -2785,7 +2365,7 @@ function getLocalDateString(date) {
 rideDate.min = getLocalDateString(new Date());
 
 
-/* Validate the preview form */
+/* VALIDATE THE PREVIEW FORM */
 
 rideForm.addEventListener("submit", event => {
 
@@ -2822,8 +2402,7 @@ rideForm.addEventListener("submit", event => {
 
 });
 
-
 </script>
 
 </body>
-   </html>
+                               </html>
