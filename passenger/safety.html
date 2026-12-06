@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#111613">
+
+    <title>Safety Centre — Waylo</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+
+    <style>
+        :root {
+            --bg: #111613;
+            --panel: #19211c;
+            --card: #202a24;
+            --lime: #c9ec72;
+            --text: #f1f3ed;
+            --muted: #9aa59c;
+            --border: rgba(255,255,255,.08);
+            --red: #ff8585;
+            --yellow: #f3d47b;
+            --green: #8fe0a1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .safety-shell {
+            width: min(100% - 36px, 1050px);
+            margin: auto;
+            padding: 26px 0 110px;
+        }
+
+        /* HEADER */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 42px;
+        }
+
+        .brand {
+            color: var(--text);
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: var(--lime);
+        }
+
+        .back-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .back-link:hover {
+            color: var(--lime);
+        }
+
+        /* INTRODUCTION */
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: var(--lime);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .page-heading h1 {
+            font-size: clamp(32px, 5vw, 45px);
+            letter-spacing: -1.7px;
+            margin: 0 0 12px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+            max-width: 570px;
+            margin: 0;
+        }
+
+        /* SAFETY NOTICE */
+
+        .notice {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            padding: 19px;
+            background: rgba(201,236,114,.07);
+            border: 1px solid rgba(201,236,114,.18);
+            border-radius: 14px;
+            margin-bottom: 30px;
+        }
+
+        .notice-icon {
+            width: 37px;
+            height: 37px;
+            min-width: 37px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: rgba(201,236,114,.12);
+            color: var(--lime);
+            font-size: 18px;
+        }
+
+        .notice h3 {
+            font-size: 14px;
+            margin: 0 0 6px;
+        }
+
+        .notice p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* ACTIVE TRIP */
+
+        .active-trip-card {
+            background: linear-gradient(
+                135deg,
+                #202b24,
+                #18201b
+            );
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .trip-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .trip-card-top h2 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .trip-label {
+            color: var(--lime);
+            background: rgba(201,236,114,.1);
+            padding: 7px 11px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .trip-placeholder {
+            background: rgba(0,0,0,.15);
+            border: 1px dashed rgba(255,255,255,.12);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .trip-placeholder .icon {
+            font-size: 27px;
+            margin-bottom: 12px;
+        }
+
+        .trip-placeholder h3 {
+            font-size: 15px;
+            margin: 0 0 8px;
+        }
+
+        .trip-placeholder p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-heading {
+            margin: 35px 0 17px;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+            margin: 0 0 7px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* SAFETY GRID */
+
+        .safety-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .safety-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 23px;
+            min-width: 0;
+        }
+
+        .card-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--card);
+            color: var(--lime);
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .safety-card h3 {
+            font-size: 16px;
+            margin: 0 0 9px;
+        }
+
+        .safety-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 0 0 17px;
+        }
+
+        .feature-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 10px;
+            color: var(--yellow);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .feature-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .feature-status.available {
+            color: var(--green);
+        }
+
+        .feature-status.planned {
+            color: var(--yellow);
+        }
+
+        .feature-status.unavailable {
+            color: var(--red);
+        }
+
+        /* VERIFICATION STEPS */
+
+        .verification-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .verification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 17px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .step-number {
+            width: 29px;
+            height: 29px;
+            min-width: 29px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(201,236,114,.1);
+            color: var(--lime);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .verification-item h3 {
+            font-size: 13px;
+            margin: 2px 0 6px;
+        }
+
+        .verification-item p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* EMERGENCY INFORMATION */
+
+        .emergency-panel {
+            background: rgba(255,133,133,.06);
+            border: 1px solid rgba(255,133,133,.18);
+            border-radius: 16px;
+            padding: 23px;
+            margin-top: 35px;
+        }
+
+        .emergency-panel h2 {
+            font-size: 18px;
+            margin: 0 0 9px;
+            color: var(--red);
+        }
+
+        .emergency-panel p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0 0 15px;
+        }
+
+        .emergency-warning {
+            padding: 13px;
+            border-radius: 9px;
+            background: rgba(255,133,133,.08);
+            color: var(--text);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* SUPPORT */
+
+        .support-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 23px;
+            margin-top: 18px;
+        }
+
+        .support-card h3 {
+            font-size: 16px;
+            margin: 0 0 8px;
+        }
+
+        .support-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .support-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--lime);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* FOOTER */
+
+        .page-footer {
+            border-top: 1px solid var(--border);
+            margin-top: 38px;
+            padding-top: 20px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* MOBILE NAV */
+
+        .mobile-navigation {
+            display: none;
+        }
+
+        @media(max-width: 700px) {
+
+            .safety-shell {
+                width: min(100% - 28px, 1050px);
+                padding-top: 20px;
+            }
+
+            .safety-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .active-trip-card {
+                padding: 19px;
+            }
+
+            .safety-card {
+                padding: 20px;
+            }
+
+            .mobile-navigation {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                display: flex;
+                justify-content: space-around;
+                padding: 13px 8px calc(13px + env(safe-area-inset-bottom));
+                background: rgba(17,22,19,.97);
+                border-top: 1px solid var(--border);
+                backdrop-filter: blur(15px);
+                z-index: 100;
+            }
+
+            .mobile-navigation a {
+                color: var(--muted);
+                text-decoration: none;
+                font-size: 11px;
+                text-align: center;
+            }
+
+            .mobile-navigation a.active {
+                color: var(--lime);
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="safety-shell">
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <a href="../index.html" class="brand">
+            waylo<span>.</span>
+        </a>
+
+        <a href="index.html" class="back-link">
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+    <!-- INTRODUCTION -->
+
+    <section class="page-heading">
+
+        <span class="eyebrow">Waylo protection</span>
+
+        <h1>Your safety matters.</h1>
+
+        <p>
+            Your journeys should feel secure from pickup to destination.
+            Understand the protections Waylo is building and how to
+            make safer travel decisions.
+        </p>
+
+    </section>
+
+
+    <!-- IMPORTANT NOTICE -->
+
+    <section class="notice">
+
+        <div class="notice-icon">◇</div>
+
+        <div>
+
+            <h3>Know what's currently operational</h3>
+
+            <p>
+                Some safety features are still being developed.
+                We clearly identify features that are not yet operational.
+                Never rely on an unfinished Waylo feature during an emergency.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ACTIVE JOURNEY -->
+
+    <section class="active-trip-card">
+
+        <div class="trip-card-top">
+
+            <h2>Journey protection</h2>
+
+            <span class="trip-label">
+                SAFETY CENTRE
+            </span>
+
+        </div>
+
+        <div class="trip-placeholder">
+
+            <div class="icon">⌖</div>
+
+            <h3>No live safety session</h3>
+
+            <p>
+                When live trip protection is implemented, your active
+                journey's verification and sharing controls will appear here.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- SAFETY FEATURES -->
+
+    <div class="section-heading">
+
+        <h2>Your safety tools</h2>
+
+        <p>
+            The features being developed to make Waylo journeys safer.
+        </p>
+
+    </div>
+
+
+    <section class="safety-grid">
+
+
+        <!-- TRIP VERIFICATION -->
+
+        <article class="safety-card">
+
+            <div class="card-icon">✓</div>
+
+            <h3>Trip verification</h3>
+
+            <p>
+                Before entering a vehicle, passengers should confirm
+                the driver's identity, vehicle registration and
+                journey details. A trip PIN will provide an additional
+                verification step before the journey begins.
+            </p>
+
+            <span class="feature-status planned">
+                In development
+            </span>
+
+        </article>
+
+
+        <!-- LIVE SHARING -->
+
+        <article class="safety-card">
+
+            <div class="card-icon">⌁</div>
+
+            <h3>Live trip sharing</h3>
+
+            <p>
+                Share a secure journey link with someone you trust.
+                They should be able to view essential trip information
+                without needing a Waylo account.
+            </p>
+
+            <span class="feature-status planned">
+                In development
+            </span>
+
+        </article>
+
+
+        <!-- TRUSTED CONTACTS -->
+
+        <article class="safety-card">
+
+            <div class="card-icon">♧</div>
+
+            <h3>Trusted contacts</h3>
+
+            <p>
+                Add people you trust so they can receive journey
+                information when you choose to share a trip with them.
+            </p>
+
+            <span class="feature-status planned">
+                In development
+            </span>
+
+        </article>
+
+
+        <!-- EMERGENCY ASSISTANCE -->
+
+        <article class="safety-card">
+
+            <div class="card-icon">!</div>
+
+            <h3>Emergency assistance</h3>
+
+            <p>
+                A future SOS system will allow passengers to report
+                emergencies, share their location and create an
+                incident for Waylo's response team.
+            </p>
+
+            <span class="feature-status unavailable">
+                Not operational
+            </span>
+
+        </article>
+
+
+        <!-- DRIVER INFORMATION -->
+
+        <article class="safety-card">
+
+            <div class="card-icon">♙</div>
+
+            <h3>Driver verification</h3>
+
+            <p>
+                Driver identity, eligibility and vehicle documents
+                must be checked before a driver is approved to
+                accept passenger journeys.
+            </p>
+
+            <span class="feature-status planned">
+                In development
+            </span>
+
+        </article>
+
+
+        <!-- JOURNEY MONITORING -->
+
+        <article class="safety-card">
+
+            <div class="card-icon">◎</div>
+
+            <h3>Journey monitoring</h3>
+
+            <p>
+                Future trip monitoring will support location updates,
+                journey progress checks and appropriate alerts when
+                unusual journey activity requires attention.
+            </p>
+
+            <span class="feature-status planned">
+                In development
+            </span>
+
+        </article>
+
+
+    </section>
+
+
+    <!-- PASSENGER VERIFICATION GUIDE -->
+
+    <div class="section-heading">
+
+        <h2>Before entering your vehicle</h2>
+
+        <p>
+            These are practical precautions passengers should follow
+            on every journey.
+        </p>
+
+    </div>
+
+
+    <section class="verification-list">
+
+        <article class="verification-item">
+
+            <div class="step-number">01</div>
+
+            <div>
+
+                <h3>Check the vehicle</h3>
+
+                <p>
+                    Compare the vehicle registration, make and model
+                    with the information provided for your booking.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <article class="verification-item">
+
+            <div class="step-number">02</div>
+
+            <div>
+
+                <h3>Confirm the driver</h3>
+
+                <p>
+                    Check that the person collecting you matches
+                    the driver information associated with your trip.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <article class="verification-item">
+
+            <div class="step-number">03</div>
+
+            <div>
+
+                <h3>Verify your journey</h3>
+
+                <p>
+                    Confirm your pickup and destination.
+                    Never share your trip verification PIN before
+                    confirming that the correct driver and vehicle
+                    have arrived.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <article class="verification-item">
+
+            <div class="step-number">04</div>
+
+            <div>
+
+                <h3>Share your journey</h3>
+
+                <p>
+                    Consider telling someone you trust where you
+                    are going and when you expect to arrive.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <article class="verification-item">
+
+            <div class="step-number">05</div>
+
+            <div>
+
+                <h3>Stay alert</h3>
+
+                <p>
+                    Pay attention to your surroundings. If something
+                    feels unsafe, do not enter the vehicle.
+                </p>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- EMERGENCY INFORMATION -->
+
+    <section class="emergency-panel">
+
+        <h2>Emergency assistance</h2>
+
+        <p>
+            If you are in immediate danger, contact the appropriate
+            emergency services directly. Do not wait for an unfinished
+            Waylo feature to respond.
+        </p>
+
+        <div class="emergency-warning">
+
+            <strong>Important:</strong>
+
+            Waylo's in-app SOS and incident-response system is not
+            operational yet. This page does not transmit emergency
+            alerts, contact emergency services or monitor your location.
+
+        </div>
+
+    </section>
+
+
+    <!-- SUPPORT -->
+
+    <section class="support-card">
+
+        <h3>Need help with a journey?</h3>
+
+        <p>
+            If you have a question or concern about your Waylo account
+            or a previous journey, use the support channel when it
+            becomes available.
+        </p>
+
+        <a href="activity.html" class="support-link">
+            View your journey history →
+        </a>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="page-footer">
+
+        Waylo is committed to building safer transportation
+        experiences. Safety features will only be presented as
+        operational after their underlying systems have been
+        implemented and tested.
+
+        <br><br>
+
+        © 2026 Waylo. Your next move. Made better.
+
+    </footer>
+
+</div>
+
+
+<!-- MOBILE NAVIGATION -->
+
+<nav class="mobile-navigation">
+
+    <a href="index.html">
+        <div>⌂</div>
+        Home
+    </a>
+
+    <a href="activity.html">
+        <div>◷</div>
+        Activity
+    </a>
+
+    <a href="safety.html" class="active">
+        <div>◇</div>
+        Safety
+    </a>
+
+    <a href="profile.html">
+        <div>◎</div>
+        Profile
+    </a>
+
+</nav>
+
+
+<script type="module">
+
+    import { supabase } from "../js/supabase.js";
+
+
+    // ==========================================
+    // AUTHENTICATION
+    // ==========================================
+
+    async function initializeSafetyPage() {
+
+        try {
+
+            const {
+                data: { session },
+                error: sessionError
+            } = await supabase.auth.getSession();
+
+            if (sessionError) {
+                throw sessionError;
+            }
+
+            if (!session) {
+
+                window.location.replace("login.html");
+
+                return;
+
+            }
+
+
+            // Confirm that the account is a passenger.
+
+            const {
+                data: profile,
+                error: profileError
+            } = await supabase
+                .from("profiles")
+                .select("id, role, is_active")
+                .eq("id", session.user.id)
+                .single();
+
+            if (profileError) {
+                throw profileError;
+            }
+
+            if (!profile || profile.role !== "passenger") {
+
+                document.body.innerHTML = `
+                    <div style="
+                        min-height:100vh;
+                        display:grid;
+                        place-items:center;
+                        padding:25px;
+                        background:#111613;
+                        color:#f1f3ed;
+                        font-family:Arial,sans-serif;
+                        text-align:center;
+                    ">
+                        <div>
+                            <h2>Access unavailable</h2>
+                            <p>This page is only available to passenger accounts.</p>
+                            <a href="login.html"
+                               style="color:#c9ec72;">
+                               Return to login
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+                return;
+
+            }
+
+            if (profile.is_active === false) {
+
+                document.body.innerHTML = `
+                    <div style="
+                        min-height:100vh;
+                        display:grid;
+                        place-items:center;
+                        padding:25px;
+                        background:#111613;
+                        color:#f1f3ed;
+                        font-family:Arial,sans-serif;
+                        text-align:center;
+                    ">
+                        <div>
+                            <h2>Account inactive</h2>
+                            <p>Please contact Waylo support.</p>
+                        </div>
+                    </div>
+                `;
+
+            }
+
+        } catch (error) {
+
+            console.error("Safety page authentication error:", error);
+
+            document.body.innerHTML = `
+                <div style="
+                    min-height:100vh;
+                    display:grid;
+                    place-items:center;
+                    padding:25px;
+                    background:#111613;
+                    color:#f1f3ed;
+                    font-family:Arial,sans-serif;
+                    text-align:center;
+                ">
+                    <div>
+                        <h2>Unable to verify your account</h2>
+                        <p>Please check your connection and sign in again.</p>
+                        <a href="login.html"
+                           style="color:#c9ec72;">
+                           Return to login
+                        </a>
+                    </div>
+                </div>
+            `;
+
+        }
+
+    }
+
+
+    // ==========================================
+    // AUTHENTICATION STATE
+    // ==========================================
+
+    supabase.auth.onAuthStateChange((event) => {
+
+        if (event === "SIGNED_OUT") {
+
+            window.location.replace("login.html");
+
+        }
+
+    });
+
+
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
+
+    initializeSafetyPage();
+
+</script>
+
+</body>
+  </html>
