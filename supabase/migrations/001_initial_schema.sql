@@ -5,7 +5,7 @@
 -- Database: Supabase PostgreSQL
 --
 -- FRESH INSTALL ONLY.
--- Do not run this migration more than once.
+-- DO NOT RUN THIS MIGRATION MORE THAN ONCE.
 -- ============================================================
 
 begin;
@@ -223,6 +223,7 @@ as $$
 
 $$;
 
+
 revoke all on function public.is_admin()
 from public;
 
@@ -299,8 +300,6 @@ create table public.driver_applications (
 );
 
 
--- Prevent multiple active applications by one user.
-
 create unique index driver_one_active_application_idx
 
 on public.driver_applications(user_id)
@@ -318,7 +317,7 @@ create table public.driver_profiles (
         references public.profiles(id)
         on delete cascade,
 
-    application_id uuid unique
+    application_id uuid not null unique
         references public.driver_applications(id),
 
     availability public.driver_availability
@@ -344,6 +343,79 @@ create table public.driver_profiles (
 );
 
 
+-- A driver profile must belong to the user whose
+-- application was approved.
+
+create or replace function public.validate_driver_profile_application()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+
+    application_user uuid;
+    application_status_value public.driver_application_status;
+    profile_role public.account_role;
+
+begin
+
+    select user_id, application_status
+
+    into application_user, application_status_value
+
+    from public.driver_applications
+
+    where id = new.application_id;
+
+
+    select role
+
+    into profile_role
+
+    from public.profiles
+
+    where id = new.user_id;
+
+
+    if application_user is distinct from new.user_id then
+
+        raise exception 'Driver application does not belong to this user';
+
+    end if;
+
+
+    if application_status_value is distinct from 'approved' then
+
+        raise exception 'Driver application has not been approved';
+
+    end if;
+
+
+    if profile_role is distinct from 'driver' then
+
+        raise exception 'User must have driver account role';
+
+    end if;
+
+
+    return new;
+
+end;
+$$;
+
+
+create trigger validate_driver_profile_application_trigger
+
+before insert or update of user_id, application_id
+
+on public.driver_profiles
+
+for each row
+
+execute function public.validate_driver_profile_application();
+
+
 -- ============================================================
 -- 9. VEHICLES
 -- ============================================================
@@ -365,7 +437,7 @@ create table public.vehicles (
 
     colour text not null,
 
-    registration_number text not null unique,
+    registration_number text not null,
 
     manufacture_year integer
         check (
@@ -389,9 +461,18 @@ create table public.vehicles (
         not null default now(),
 
     updated_at timestamptz
-        not null default now()
+        not null default now(),
+
+    check (length(trim(registration_number)) > 0)
 
 );
+
+
+-- Registration numbers must be unique regardless of case.
+
+create unique index vehicles_registration_number_unique_idx
+
+on public.vehicles(lower(trim(registration_number)));
 
 
 -- ============================================================
@@ -589,9 +670,6 @@ create table public.rides (
 -- 12. RIDE SECURITY
 -- ============================================================
 
--- Sensitive PIN information is stored separately.
--- Ordinary ride queries cannot read the PIN hash.
-
 create table public.ride_security (
 
     ride_id uuid primary key
@@ -646,7 +724,7 @@ create table public.ride_status_history (
 );
 
 
--- Automatically record ride status changes.
+-- Record both initial ride creation and later status changes.
 
 create or replace function public.record_ride_status_change()
 returns trigger
@@ -656,7 +734,23 @@ set search_path = ''
 as $$
 begin
 
-    if old.status is distinct from new.status then
+    if tg_op = 'INSERT' then
+
+        insert into public.ride_status_history (
+            ride_id,
+            previous_status,
+            new_status,
+            changed_by
+        )
+
+        values (
+            new.id,
+            null,
+            new.status,
+            auth.uid()
+        );
+
+    elsif old.status is distinct from new.status then
 
         insert into public.ride_status_history (
             ride_id,
@@ -682,7 +776,9 @@ $$;
 
 create trigger ride_status_change_history
 
-after update of status on public.rides
+after insert or update of status
+
+on public.rides
 
 for each row
 
@@ -775,9 +871,6 @@ where is_primary = true;
 -- ============================================================
 -- 16. TRIP SHARE LINKS
 -- ============================================================
-
--- This table contains share-link metadata only.
--- The actual token hash is stored separately.
 
 create table public.trip_share_links (
 
@@ -978,9 +1071,6 @@ create table public.admin_audit_logs (
 -- 19. RELATIONSHIP VALIDATION
 -- ============================================================
 
--- Validate passenger, driver and vehicle relationships
--- whenever a ride is created or assigned.
-
 create or replace function public.validate_ride_relationships()
 returns trigger
 language plpgsql
@@ -1000,7 +1090,7 @@ declare
     vehicle_driver_id uuid;
     vehicle_verified boolean;
     vehicle_active boolean;
-    vehicle_category public.vehicle_category;
+    vehicle_category_value public.vehicle_category;
 
 begin
 
@@ -1013,7 +1103,9 @@ begin
     where id = new.passenger_id;
 
 
-    if passenger_role is distinct from 'passenger'
+    -- Drivers may also book rides as passengers.
+
+    if passenger_role not in ('passenger', 'driver')
        or passenger_active is distinct from true then
 
         raise exception 'Invalid passenger account';
@@ -1067,7 +1159,7 @@ begin
             vehicle_driver_id,
             vehicle_verified,
             vehicle_active,
-            vehicle_category
+            vehicle_category_value
 
         from public.vehicles
 
@@ -1077,11 +1169,12 @@ begin
         if vehicle_driver_id is distinct from new.driver_id
            or vehicle_verified is distinct from true
            or vehicle_active is distinct from true
-           or vehicle_category is distinct from new.category then
+           or vehicle_category_value is distinct from new.category then
 
             raise exception 'Vehicle is not valid for this ride';
 
         end if;
+
 
     elsif new.vehicle_id is not null then
 
@@ -1398,7 +1491,6 @@ using (
 );
 
 
--- No client update or delete permissions.
 -- Application reviews are backend-controlled.
 
 
@@ -1438,13 +1530,31 @@ using (
 -- 26. SERVICE AREA POLICIES
 -- ============================================================
 
-create policy "Anyone can view active service areas"
+-- Anonymous visitors can only see active service areas.
+
+create policy "Public can view active service areas"
 
 on public.service_areas
 
 for select
 
-to anon, authenticated
+to anon
+
+using (
+    is_active = true
+);
+
+
+-- Authenticated users can see active areas.
+-- Administrators can also see inactive areas.
+
+create policy "Authenticated users can view service areas"
+
+on public.service_areas
+
+for select
+
+to authenticated
 
 using (
     is_active = true
@@ -1605,49 +1715,63 @@ using (
 );
 
 
--- No client access to trip_share_secrets.
--- Share-token validation must use trusted backend functions.
+-- Share-token validation is handled by trusted backend functions.
 
 
 -- ============================================================
 -- 32. CLIENT TABLE PERMISSIONS
 -- ============================================================
 
--- Remove existing client permissions on these tables.
+revoke all on public.profiles
+from anon, authenticated;
 
-revoke all on public.profiles from anon, authenticated;
+revoke all on public.driver_applications
+from anon, authenticated;
 
-revoke all on public.driver_applications from anon, authenticated;
+revoke all on public.driver_profiles
+from anon, authenticated;
 
-revoke all on public.driver_profiles from anon, authenticated;
+revoke all on public.vehicles
+from anon, authenticated;
 
-revoke all on public.vehicles from anon, authenticated;
+revoke all on public.service_areas
+from anon, authenticated;
 
-revoke all on public.service_areas from anon, authenticated;
+revoke all on public.rides
+from anon, authenticated;
 
-revoke all on public.rides from anon, authenticated;
+revoke all on public.ride_security
+from anon, authenticated;
 
-revoke all on public.ride_security from anon, authenticated;
+revoke all on public.ride_status_history
+from anon, authenticated;
 
-revoke all on public.ride_status_history from anon, authenticated;
+revoke all on public.payments
+from anon, authenticated;
 
-revoke all on public.payments from anon, authenticated;
+revoke all on public.emergency_contacts
+from anon, authenticated;
 
-revoke all on public.emergency_contacts from anon, authenticated;
+revoke all on public.trip_share_links
+from anon, authenticated;
 
-revoke all on public.trip_share_links from anon, authenticated;
+revoke all on public.trip_share_secrets
+from anon, authenticated;
 
-revoke all on public.trip_share_secrets from anon, authenticated;
+revoke all on public.safety_sessions
+from anon, authenticated;
 
-revoke all on public.safety_sessions from anon, authenticated;
+revoke all on public.location_history
+from anon, authenticated;
 
-revoke all on public.location_history from anon, authenticated;
+revoke all on public.safety_share_tokens
+from anon, authenticated;
 
-revoke all on public.safety_share_tokens from anon, authenticated;
+revoke all on public.safety_access_logs
+from anon, authenticated;
 
-revoke all on public.safety_access_logs from anon, authenticated;
-
-revoke all on public.admin_audit_logs from anon, authenticated;
+revoke all on public.admin_audit_logs
+from anon, authenticated;
 
 
 -- PROFILES
@@ -1666,6 +1790,7 @@ grant select (
 on public.profiles
 to authenticated;
 
+
 grant update (
     first_name,
     last_name,
@@ -1677,10 +1802,28 @@ to authenticated;
 
 
 -- DRIVER APPLICATIONS
+-- Storage paths are deliberately excluded from client SELECT access.
 
-grant select
+grant select (
+    id,
+    user_id,
+    application_status,
+    full_name,
+    phone,
+    residential_address,
+    city,
+    state,
+    driving_experience_years,
+    additional_information,
+    reviewed_by,
+    reviewed_at,
+    rejection_reason,
+    created_at,
+    updated_at
+)
 on public.driver_applications
 to authenticated;
+
 
 grant insert (
     user_id,
@@ -1746,6 +1889,7 @@ grant select, delete
 on public.emergency_contacts
 to authenticated;
 
+
 grant insert (
     user_id,
     contact_name,
@@ -1755,6 +1899,7 @@ grant insert (
 )
 on public.emergency_contacts
 to authenticated;
+
 
 grant update (
     contact_name,
@@ -1773,8 +1918,7 @@ on public.trip_share_links
 to authenticated;
 
 
--- IMPORTANT:
--- No anon/authenticated privileges are granted to:
+-- NO CLIENT ACCESS IS GRANTED TO:
 --
 -- ride_security
 -- trip_share_secrets
@@ -1784,7 +1928,7 @@ to authenticated;
 -- safety_access_logs
 -- admin_audit_logs
 --
--- These are trusted-backend-only tables.
+-- These tables are trusted-backend-only.
 
 
 -- ============================================================
