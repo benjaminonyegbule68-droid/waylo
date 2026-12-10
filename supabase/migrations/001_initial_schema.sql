@@ -3,6 +3,9 @@
 -- INITIAL DATABASE SCHEMA
 -- Migration: 001_initial_schema.sql
 -- Database: Supabase PostgreSQL
+--
+-- FRESH INSTALL ONLY.
+-- Do not run this migration more than once.
 -- ============================================================
 
 begin;
@@ -82,11 +85,8 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-
     new.updated_at = now();
-
     return new;
-
 end;
 $$;
 
@@ -121,7 +121,13 @@ create table public.profiles (
         not null default now(),
 
     updated_at timestamptz
-        not null default now()
+        not null default now(),
+
+    constraint profiles_first_name_length
+        check (char_length(first_name) <= 100),
+
+    constraint profiles_last_name_length
+        check (char_length(last_name) <= 100)
 
 );
 
@@ -139,36 +145,37 @@ as $$
 begin
 
     insert into public.profiles (
-
         id,
         role,
         first_name,
         last_name,
         phone
-
     )
 
     values (
-
         new.id,
-
         'passenger',
 
-        coalesce(
-            new.raw_user_meta_data ->> 'first_name',
-            ''
+        left(
+            coalesce(
+                new.raw_user_meta_data ->> 'first_name',
+                ''
+            ),
+            100
         ),
 
-        coalesce(
-            new.raw_user_meta_data ->> 'last_name',
-            ''
+        left(
+            coalesce(
+                new.raw_user_meta_data ->> 'last_name',
+                ''
+            ),
+            100
         ),
 
         nullif(
             new.raw_user_meta_data ->> 'phone',
             ''
         )
-
     )
 
     on conflict (id) do nothing;
@@ -216,6 +223,12 @@ as $$
 
 $$;
 
+revoke all on function public.is_admin()
+from public;
+
+grant execute on function public.is_admin()
+to authenticated;
+
 
 -- ============================================================
 -- 7. DRIVER APPLICATIONS
@@ -246,7 +259,7 @@ create table public.driver_applications (
     driving_experience_years integer
         check (
             driving_experience_years is null
-            or driving_experience_years >= 0
+            or driving_experience_years between 0 and 80
         ),
 
     licence_storage_path text,
@@ -266,9 +279,33 @@ create table public.driver_applications (
         not null default now(),
 
     updated_at timestamptz
-        not null default now()
+        not null default now(),
+
+    constraint application_review_consistency
+        check (
+            (
+                application_status in ('pending', 'under_review')
+                and reviewed_at is null
+                and reviewed_by is null
+            )
+            or
+            (
+                application_status in ('approved', 'rejected', 'suspended')
+                and reviewed_at is not null
+                and reviewed_by is not null
+            )
+        )
 
 );
+
+
+-- Prevent multiple active applications by one user.
+
+create unique index driver_one_active_application_idx
+
+on public.driver_applications(user_id)
+
+where application_status in ('pending', 'under_review');
 
 
 -- ============================================================
@@ -346,7 +383,7 @@ create table public.vehicles (
         not null default false,
 
     is_active boolean
-        not null default true,
+        not null default false,
 
     created_at timestamptz
         not null default now(),
@@ -447,23 +484,17 @@ create table public.rides (
     status public.ride_status
         not null default 'requested',
 
-    -- Pickup information
-
     pickup_address text not null,
 
     pickup_latitude double precision not null,
 
     pickup_longitude double precision not null,
 
-    -- Destination information
-
     destination_address text not null,
 
     destination_latitude double precision not null,
 
     destination_longitude double precision not null,
-
-    -- Distance and duration
 
     estimated_distance_meters integer,
 
@@ -472,9 +503,6 @@ create table public.rides (
     estimated_duration_seconds integer,
 
     actual_duration_seconds integer,
-
-    -- Financial information
-    -- All monetary amounts are stored in kobo.
 
     estimated_fare_kobo bigint
         check (
@@ -491,20 +519,8 @@ create table public.rides (
     currency text
         not null default 'NGN',
 
-    -- Payment information
-
     payment_method public.payment_method
         not null default 'cash',
-
-    -- Trip verification
-
-    trip_pin_hash text,
-
-    trip_pin_expires_at timestamptz,
-
-    trip_pin_verified_at timestamptz,
-
-    -- Important timestamps
 
     requested_at timestamptz
         not null default now(),
@@ -570,7 +586,41 @@ create table public.rides (
 
 
 -- ============================================================
--- 12. RIDE STATUS HISTORY
+-- 12. RIDE SECURITY
+-- ============================================================
+
+-- Sensitive PIN information is stored separately.
+-- Ordinary ride queries cannot read the PIN hash.
+
+create table public.ride_security (
+
+    ride_id uuid primary key
+        references public.rides(id)
+        on delete cascade,
+
+    trip_pin_hash text,
+
+    trip_pin_expires_at timestamptz,
+
+    trip_pin_verified_at timestamptz,
+
+    pin_attempt_count integer
+        not null default 0
+        check (pin_attempt_count between 0 and 20),
+
+    locked_until timestamptz,
+
+    created_at timestamptz
+        not null default now(),
+
+    updated_at timestamptz
+        not null default now()
+
+);
+
+
+-- ============================================================
+-- 13. RIDE STATUS HISTORY
 -- ============================================================
 
 create table public.ride_status_history (
@@ -583,8 +633,7 @@ create table public.ride_status_history (
 
     previous_status public.ride_status,
 
-    new_status public.ride_status
-        not null,
+    new_status public.ride_status not null,
 
     changed_by uuid
         references public.profiles(id),
@@ -597,8 +646,51 @@ create table public.ride_status_history (
 );
 
 
+-- Automatically record ride status changes.
+
+create or replace function public.record_ride_status_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+
+    if old.status is distinct from new.status then
+
+        insert into public.ride_status_history (
+            ride_id,
+            previous_status,
+            new_status,
+            changed_by
+        )
+
+        values (
+            new.id,
+            old.status,
+            new.status,
+            auth.uid()
+        );
+
+    end if;
+
+    return new;
+
+end;
+$$;
+
+
+create trigger ride_status_change_history
+
+after update of status on public.rides
+
+for each row
+
+execute function public.record_ride_status_change();
+
+
 -- ============================================================
--- 13. PAYMENTS
+-- 14. PAYMENTS
 -- ============================================================
 
 create table public.payments (
@@ -625,8 +717,7 @@ create table public.payments (
     currency text
         not null default 'NGN',
 
-    method public.payment_method
-        not null,
+    method public.payment_method not null,
 
     status public.payment_status
         not null default 'pending',
@@ -643,7 +734,7 @@ create table public.payments (
 
 
 -- ============================================================
--- 14. EMERGENCY CONTACTS
+-- 15. EMERGENCY CONTACTS
 -- ============================================================
 
 create table public.emergency_contacts (
@@ -674,9 +765,19 @@ create table public.emergency_contacts (
 );
 
 
+create unique index emergency_contacts_one_primary_idx
+
+on public.emergency_contacts(user_id)
+
+where is_primary = true;
+
+
 -- ============================================================
--- 15. TRIP SHARE LINKS
+-- 16. TRIP SHARE LINKS
 -- ============================================================
+
+-- This table contains share-link metadata only.
+-- The actual token hash is stored separately.
 
 create table public.trip_share_links (
 
@@ -689,8 +790,118 @@ create table public.trip_share_links (
     created_by uuid not null
         references public.profiles(id),
 
-    -- Store a hash of the random share token.
-    -- Never store the original public token.
+    expires_at timestamptz not null,
+
+    revoked_at timestamptz,
+
+    created_at timestamptz
+        not null default now()
+
+);
+
+
+create table public.trip_share_secrets (
+
+    share_link_id uuid primary key
+        references public.trip_share_links(id)
+        on delete cascade,
+
+    token_hash text not null unique,
+
+    created_at timestamptz
+        not null default now()
+
+);
+
+
+-- ============================================================
+-- 17. SAFETY TRACE
+-- ============================================================
+
+create table public.safety_sessions (
+
+    id uuid primary key default gen_random_uuid(),
+
+    user_id uuid not null
+        references public.profiles(id)
+        on delete cascade,
+
+    ride_id uuid
+        references public.rides(id)
+        on delete set null,
+
+    emergency_contact_id uuid
+        references public.emergency_contacts(id)
+        on delete set null,
+
+    session_status text
+        not null default 'active'
+        check (
+            session_status in (
+                'active',
+                'closed',
+                'revoked',
+                'expired'
+            )
+        ),
+
+    started_at timestamptz
+        not null default now(),
+
+    expires_at timestamptz not null,
+
+    closed_at timestamptz,
+
+    created_at timestamptz
+        not null default now()
+
+);
+
+
+create table public.location_history (
+
+    id uuid primary key default gen_random_uuid(),
+
+    user_id uuid not null
+        references public.profiles(id)
+        on delete cascade,
+
+    ride_id uuid
+        references public.rides(id)
+        on delete cascade,
+
+    safety_session_id uuid
+        references public.safety_sessions(id)
+        on delete cascade,
+
+    latitude double precision not null,
+
+    longitude double precision not null,
+
+    accuracy_meters double precision,
+
+    recorded_at timestamptz
+        not null default now(),
+
+    check (latitude between -90 and 90),
+
+    check (longitude between -180 and 180),
+
+    check (
+        accuracy_meters is null
+        or accuracy_meters >= 0
+    )
+
+);
+
+
+create table public.safety_share_tokens (
+
+    id uuid primary key default gen_random_uuid(),
+
+    safety_session_id uuid not null
+        references public.safety_sessions(id)
+        on delete cascade,
 
     token_hash text not null unique,
 
@@ -704,72 +915,333 @@ create table public.trip_share_links (
 );
 
 
+create table public.safety_access_logs (
+
+    id uuid primary key default gen_random_uuid(),
+
+    safety_session_id uuid not null
+        references public.safety_sessions(id)
+        on delete cascade,
+
+    access_type text not null
+        check (
+            access_type in (
+                'link_opened',
+                'location_viewed',
+                'session_revoked',
+                'session_closed',
+                'notification_sent'
+            )
+        ),
+
+    accessed_at timestamptz
+        not null default now(),
+
+    metadata jsonb
+        not null default '{}'::jsonb
+
+);
+
+
 -- ============================================================
--- 16. INDEXES
+-- 18. ADMIN AUDIT LOG
+-- ============================================================
+
+create table public.admin_audit_logs (
+
+    id uuid primary key default gen_random_uuid(),
+
+    admin_id uuid
+        references public.profiles(id)
+        on delete set null,
+
+    action text not null,
+
+    target_table text,
+
+    target_id text,
+
+    description text,
+
+    metadata jsonb
+        not null default '{}'::jsonb,
+
+    ip_address inet,
+
+    created_at timestamptz
+        not null default now()
+
+);
+
+
+-- ============================================================
+-- 19. RELATIONSHIP VALIDATION
+-- ============================================================
+
+-- Validate passenger, driver and vehicle relationships
+-- whenever a ride is created or assigned.
+
+create or replace function public.validate_ride_relationships()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+
+    passenger_role public.account_role;
+    passenger_active boolean;
+
+    driver_role public.account_role;
+    driver_active boolean;
+
+    driver_verified boolean;
+
+    vehicle_driver_id uuid;
+    vehicle_verified boolean;
+    vehicle_active boolean;
+    vehicle_category public.vehicle_category;
+
+begin
+
+    select role, is_active
+
+    into passenger_role, passenger_active
+
+    from public.profiles
+
+    where id = new.passenger_id;
+
+
+    if passenger_role is distinct from 'passenger'
+       or passenger_active is distinct from true then
+
+        raise exception 'Invalid passenger account';
+
+    end if;
+
+
+    if new.driver_id is not null then
+
+        select
+            p.role,
+            p.is_active,
+            dp.is_verified
+
+        into
+            driver_role,
+            driver_active,
+            driver_verified
+
+        from public.profiles p
+
+        join public.driver_profiles dp
+            on dp.user_id = p.id
+
+        where p.id = new.driver_id;
+
+
+        if driver_role is distinct from 'driver'
+           or driver_active is distinct from true
+           or driver_verified is distinct from true then
+
+            raise exception 'Driver is not approved and verified';
+
+        end if;
+
+
+        if new.vehicle_id is null then
+
+            raise exception 'Assigned rides require a vehicle';
+
+        end if;
+
+
+        select
+            driver_id,
+            is_verified,
+            is_active,
+            category
+
+        into
+            vehicle_driver_id,
+            vehicle_verified,
+            vehicle_active,
+            vehicle_category
+
+        from public.vehicles
+
+        where id = new.vehicle_id;
+
+
+        if vehicle_driver_id is distinct from new.driver_id
+           or vehicle_verified is distinct from true
+           or vehicle_active is distinct from true
+           or vehicle_category is distinct from new.category then
+
+            raise exception 'Vehicle is not valid for this ride';
+
+        end if;
+
+    elsif new.vehicle_id is not null then
+
+        raise exception 'A vehicle cannot be assigned without a driver';
+
+    end if;
+
+
+    return new;
+
+end;
+$$;
+
+
+create trigger validate_ride_relationships_trigger
+
+before insert or update of passenger_id, driver_id, vehicle_id, category
+
+on public.rides
+
+for each row
+
+execute function public.validate_ride_relationships();
+
+
+-- Validate payment ownership against the associated ride.
+
+create or replace function public.validate_payment_relationships()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+
+    ride_passenger uuid;
+    ride_driver uuid;
+
+begin
+
+    select passenger_id, driver_id
+
+    into ride_passenger, ride_driver
+
+    from public.rides
+
+    where id = new.ride_id;
+
+
+    if ride_passenger is null then
+
+        raise exception 'Ride does not exist';
+
+    end if;
+
+
+    if new.passenger_id is distinct from ride_passenger then
+
+        raise exception 'Payment passenger does not match ride';
+
+    end if;
+
+
+    if new.driver_id is distinct from ride_driver then
+
+        raise exception 'Payment driver does not match ride';
+
+    end if;
+
+
+    return new;
+
+end;
+$$;
+
+
+create trigger validate_payment_relationships_trigger
+
+before insert or update of ride_id, passenger_id, driver_id
+
+on public.payments
+
+for each row
+
+execute function public.validate_payment_relationships();
+
+
+-- ============================================================
+-- 20. INDEXES
 -- ============================================================
 
 create index profiles_role_idx
 on public.profiles(role);
 
-
 create index driver_applications_user_idx
 on public.driver_applications(user_id);
-
 
 create index driver_applications_status_idx
 on public.driver_applications(application_status);
 
-
 create index driver_profiles_availability_idx
 on public.driver_profiles(availability);
-
 
 create index vehicles_driver_idx
 on public.vehicles(driver_id);
 
-
 create index service_areas_active_idx
 on public.service_areas(is_active);
-
 
 create index rides_passenger_idx
 on public.rides(passenger_id);
 
-
 create index rides_driver_idx
 on public.rides(driver_id);
-
 
 create index rides_status_idx
 on public.rides(status);
 
-
 create index rides_requested_idx
 on public.rides(requested_at desc);
-
 
 create index ride_history_ride_idx
 on public.ride_status_history(ride_id, created_at desc);
 
-
 create index payments_ride_idx
 on public.payments(ride_id);
-
 
 create index payments_passenger_idx
 on public.payments(passenger_id);
 
+create index payments_driver_idx
+on public.payments(driver_id);
 
 create index emergency_contacts_user_idx
 on public.emergency_contacts(user_id);
 
-
 create index trip_share_ride_idx
 on public.trip_share_links(ride_id);
 
+create index safety_sessions_user_idx
+on public.safety_sessions(user_id);
+
+create index location_history_user_time_idx
+on public.location_history(user_id, recorded_at desc);
+
+create index location_history_ride_time_idx
+on public.location_history(ride_id, recorded_at desc);
+
+create index safety_tokens_session_idx
+on public.safety_share_tokens(safety_session_id);
+
+create index safety_logs_session_idx
+on public.safety_access_logs(safety_session_id, accessed_at desc);
+
+create index admin_audit_created_idx
+on public.admin_audit_logs(created_at desc);
+
 
 -- ============================================================
--- 17. UPDATED_AT TRIGGERS
+-- 21. UPDATED_AT TRIGGERS
 -- ============================================================
 
 create trigger profiles_updated_at
@@ -777,42 +1249,40 @@ before update on public.profiles
 for each row
 execute function public.set_updated_at();
 
-
 create trigger driver_applications_updated_at
 before update on public.driver_applications
 for each row
 execute function public.set_updated_at();
-
 
 create trigger driver_profiles_updated_at
 before update on public.driver_profiles
 for each row
 execute function public.set_updated_at();
 
-
 create trigger vehicles_updated_at
 before update on public.vehicles
 for each row
 execute function public.set_updated_at();
-
 
 create trigger service_areas_updated_at
 before update on public.service_areas
 for each row
 execute function public.set_updated_at();
 
-
 create trigger rides_updated_at
 before update on public.rides
 for each row
 execute function public.set_updated_at();
 
+create trigger ride_security_updated_at
+before update on public.ride_security
+for each row
+execute function public.set_updated_at();
 
 create trigger payments_updated_at
 before update on public.payments
 for each row
 execute function public.set_updated_at();
-
 
 create trigger emergency_contacts_updated_at
 before update on public.emergency_contacts
@@ -821,7 +1291,7 @@ execute function public.set_updated_at();
 
 
 -- ============================================================
--- 18. ENABLE ROW LEVEL SECURITY
+-- 22. ENABLE ROW LEVEL SECURITY
 -- ============================================================
 
 alter table public.profiles enable row level security;
@@ -836,6 +1306,8 @@ alter table public.service_areas enable row level security;
 
 alter table public.rides enable row level security;
 
+alter table public.ride_security enable row level security;
+
 alter table public.ride_status_history enable row level security;
 
 alter table public.payments enable row level security;
@@ -844,9 +1316,21 @@ alter table public.emergency_contacts enable row level security;
 
 alter table public.trip_share_links enable row level security;
 
+alter table public.trip_share_secrets enable row level security;
+
+alter table public.safety_sessions enable row level security;
+
+alter table public.location_history enable row level security;
+
+alter table public.safety_share_tokens enable row level security;
+
+alter table public.safety_access_logs enable row level security;
+
+alter table public.admin_audit_logs enable row level security;
+
 
 -- ============================================================
--- 19. PROFILE POLICIES
+-- 23. PROFILE POLICIES
 -- ============================================================
 
 create policy "Users can view their own profile"
@@ -863,7 +1347,7 @@ using (
 );
 
 
-create policy "Admins can update profiles"
+create policy "Users can update their own profile"
 
 on public.profiles
 
@@ -872,33 +1356,16 @@ for update
 to authenticated
 
 using (
-    (select public.is_admin())
+    id = (select auth.uid())
 )
 
 with check (
-    (select public.is_admin())
+    id = (select auth.uid())
 );
 
 
--- Restrict which columns ordinary authenticated users
--- may update. Users cannot change their own role or
--- administrator-controlled account status.
-
-revoke update on public.profiles from authenticated;
-
-grant update (
-    first_name,
-    last_name,
-    phone,
-    avatar_url,
-    updated_at
-)
-on public.profiles
-to authenticated;
-
-
 -- ============================================================
--- 20. DRIVER APPLICATION POLICIES
+-- 24. DRIVER APPLICATION POLICIES
 -- ============================================================
 
 create policy "Users can submit driver applications"
@@ -931,25 +1398,12 @@ using (
 );
 
 
-create policy "Admins can review driver applications"
-
-on public.driver_applications
-
-for update
-
-to authenticated
-
-using (
-    (select public.is_admin())
-)
-
-with check (
-    (select public.is_admin())
-);
+-- No client update or delete permissions.
+-- Application reviews are backend-controlled.
 
 
 -- ============================================================
--- 21. DRIVER PROFILE POLICIES
+-- 25. DRIVER PROFILE POLICIES
 -- ============================================================
 
 create policy "Drivers can view their own driver profile"
@@ -981,7 +1435,7 @@ using (
 
 
 -- ============================================================
--- 22. SERVICE AREA POLICIES
+-- 26. SERVICE AREA POLICIES
 -- ============================================================
 
 create policy "Anyone can view active service areas"
@@ -998,28 +1452,11 @@ using (
 );
 
 
-create policy "Admins can manage service areas"
-
-on public.service_areas
-
-for all
-
-to authenticated
-
-using (
-    (select public.is_admin())
-)
-
-with check (
-    (select public.is_admin())
-);
-
-
 -- ============================================================
--- 23. RIDE POLICIES
+-- 27. RIDE POLICIES
 -- ============================================================
 
-create policy "Passengers and assigned drivers can view rides"
+create policy "Ride participants can view their rides"
 
 on public.rides
 
@@ -1028,26 +1465,18 @@ for select
 to authenticated
 
 using (
-
     passenger_id = (select auth.uid())
-
     or driver_id = (select auth.uid())
-
     or (select public.is_admin())
-
 );
 
 
--- Ride creation, assignment, status changes, fare changes,
--- PIN verification and cancellation must go through
--- trusted backend functions.
---
--- No direct client insert/update/delete policies are
--- intentionally provided here.
+-- Ride creation, assignment, cancellation, status changes
+-- and fare changes are handled by trusted backend functions.
 
 
 -- ============================================================
--- 24. RIDE STATUS HISTORY POLICIES
+-- 28. RIDE STATUS HISTORY POLICIES
 -- ============================================================
 
 create policy "Ride participants can view ride history"
@@ -1069,11 +1498,8 @@ using (
         where rides.id = ride_status_history.ride_id
 
         and (
-
             rides.passenger_id = (select auth.uid())
-
             or rides.driver_id = (select auth.uid())
-
         )
 
     )
@@ -1083,12 +1509,8 @@ using (
 );
 
 
--- No direct client insert/update/delete policies.
--- Backend functions will create history records.
-
-
 -- ============================================================
--- 25. PAYMENT POLICIES
+-- 29. PAYMENT POLICIES
 -- ============================================================
 
 create policy "Payment participants can view payments"
@@ -1100,25 +1522,17 @@ for select
 to authenticated
 
 using (
-
     passenger_id = (select auth.uid())
-
     or driver_id = (select auth.uid())
-
     or (select public.is_admin())
-
 );
 
 
--- Payment creation and updates must be handled by
--- trusted backend payment functions and verified webhooks.
-
-
 -- ============================================================
--- 26. EMERGENCY CONTACT POLICIES
+-- 30. EMERGENCY CONTACT POLICIES
 -- ============================================================
 
-create policy "Users can view their emergency contacts"
+create policy "Users can view their own emergency contacts"
 
 on public.emergency_contacts
 
@@ -1128,7 +1542,6 @@ to authenticated
 
 using (
     user_id = (select auth.uid())
-    or (select public.is_admin())
 );
 
 
@@ -1176,10 +1589,10 @@ using (
 
 
 -- ============================================================
--- 27. TRIP SHARE LINK POLICIES
+-- 31. TRIP SHARE POLICIES
 -- ============================================================
 
-create policy "Trip owners can view their share links"
+create policy "Users can view their own trip share links"
 
 on public.trip_share_links
 
@@ -1189,24 +1602,84 @@ to authenticated
 
 using (
     created_by = (select auth.uid())
-    or (select public.is_admin())
 );
 
 
--- Share link creation, revocation and public access
--- must be implemented through trusted backend functions.
--- The public token must never be exposed as a database
--- column or made directly accessible through anonymous RLS.
+-- No client access to trip_share_secrets.
+-- Share-token validation must use trusted backend functions.
 
 
 -- ============================================================
--- 28. TABLE PERMISSIONS
+-- 32. CLIENT TABLE PERMISSIONS
 -- ============================================================
 
-grant select on public.profiles
+-- Remove existing client permissions on these tables.
+
+revoke all on public.profiles from anon, authenticated;
+
+revoke all on public.driver_applications from anon, authenticated;
+
+revoke all on public.driver_profiles from anon, authenticated;
+
+revoke all on public.vehicles from anon, authenticated;
+
+revoke all on public.service_areas from anon, authenticated;
+
+revoke all on public.rides from anon, authenticated;
+
+revoke all on public.ride_security from anon, authenticated;
+
+revoke all on public.ride_status_history from anon, authenticated;
+
+revoke all on public.payments from anon, authenticated;
+
+revoke all on public.emergency_contacts from anon, authenticated;
+
+revoke all on public.trip_share_links from anon, authenticated;
+
+revoke all on public.trip_share_secrets from anon, authenticated;
+
+revoke all on public.safety_sessions from anon, authenticated;
+
+revoke all on public.location_history from anon, authenticated;
+
+revoke all on public.safety_share_tokens from anon, authenticated;
+
+revoke all on public.safety_access_logs from anon, authenticated;
+
+revoke all on public.admin_audit_logs from anon, authenticated;
+
+
+-- PROFILES
+
+grant select (
+    id,
+    role,
+    first_name,
+    last_name,
+    phone,
+    avatar_url,
+    is_active,
+    created_at,
+    updated_at
+)
+on public.profiles
 to authenticated;
 
-grant select on public.driver_applications
+grant update (
+    first_name,
+    last_name,
+    phone,
+    avatar_url
+)
+on public.profiles
+to authenticated;
+
+
+-- DRIVER APPLICATIONS
+
+grant select
+on public.driver_applications
 to authenticated;
 
 grant insert (
@@ -1224,25 +1697,53 @@ grant insert (
 on public.driver_applications
 to authenticated;
 
-grant select on public.driver_profiles
+
+-- DRIVER PROFILES
+
+grant select
+on public.driver_profiles
 to authenticated;
 
-grant select on public.vehicles
+
+-- VEHICLES
+
+grant select
+on public.vehicles
 to authenticated;
 
-grant select on public.service_areas
+
+-- SERVICE AREAS
+
+grant select
+on public.service_areas
 to anon, authenticated;
 
-grant select on public.rides
+
+-- RIDES
+
+grant select
+on public.rides
 to authenticated;
 
-grant select on public.ride_status_history
+
+-- RIDE HISTORY
+
+grant select
+on public.ride_status_history
 to authenticated;
 
-grant select on public.payments
+
+-- PAYMENTS
+
+grant select
+on public.payments
 to authenticated;
 
-grant select on public.emergency_contacts
+
+-- EMERGENCY CONTACTS
+
+grant select, delete
+on public.emergency_contacts
 to authenticated;
 
 grant insert (
@@ -1259,21 +1760,35 @@ grant update (
     contact_name,
     phone,
     relationship,
-    is_primary,
-    updated_at
+    is_primary
 )
 on public.emergency_contacts
 to authenticated;
 
-grant delete on public.emergency_contacts
+
+-- TRIP SHARE LINKS
+
+grant select
+on public.trip_share_links
 to authenticated;
 
-grant select on public.trip_share_links
-to authenticated;
+
+-- IMPORTANT:
+-- No anon/authenticated privileges are granted to:
+--
+-- ride_security
+-- trip_share_secrets
+-- safety_sessions
+-- location_history
+-- safety_share_tokens
+-- safety_access_logs
+-- admin_audit_logs
+--
+-- These are trusted-backend-only tables.
 
 
 -- ============================================================
--- 29. COMPLETE
+-- 33. COMPLETE
 -- ============================================================
 
 commit;
